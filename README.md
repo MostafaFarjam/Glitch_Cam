@@ -1,0 +1,73 @@
+# Glitch Cam
+
+Real-time glitch effects that lock onto your face. Face tracking and rendering run entirely in your browser: no backend, no uploads.
+
+![Glitch Cam hiding two faces behind TV static](docs/screenshot.png)
+
+## Features
+
+- **Face-locked effects** for up to 4 faces at once, with smoothed tracking and soft mask edges
+- **7 effects:** RGB Shift, Scanlines, Blocks, Noise, Static, Digital and Pixel Sort
+- **Intensity slider** and mirror (selfie) view
+- **PNG snapshots** and **WebM video recording** with optional microphone audio
+- **Live telemetry:** FPS, resolution and detection status
+- **Private by design:** camera frames are processed on your device
+
+## Quick start
+
+Requires Node.js (`^22.12.0 || ^24.0.0 || >=26.0.0`) and a webcam.
+
+```bash
+git clone https://github.com/MostafaFarjam/Glitch_Cam.git
+cd Glitch_Cam
+npm install
+npm run dev
+```
+
+Open <http://127.0.0.1:5173>, click **Start camera** and allow access.
+
+`npm install` copies the MediaPipe WASM runtime into `public/` and downloads the face landmark model (about 3.6 MB). If that step fails, for example when offline, run `npm run setup:assets` later. After setup the app loads these files from its own server.
+
+## Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm test` | Run unit tests |
+| `npm run typecheck` | Type-check the project |
+| `npm run build` | Type-check and build into `dist/` |
+| `npm run preview` | Serve the production build |
+| `npm run setup:assets` | Fetch the model and WASM files |
+
+## How it works
+
+1. `useWebcam` opens the camera stream.
+2. `useFaceDetection` runs MediaPipe Face Landmarker (GPU, with CPU fallback) and extracts each face outline. Detection is throttled according to the frame rate.
+3. `GlitchCanvas` draws the frame on a 2D canvas, applies the effects to the face region and blends it through a feathered mask.
+4. `useRecording` captures the canvas with `MediaRecorder` and adds the missing WebM duration so the video is seekable.
+
+```
+src/
+├── components/   UI controls and render loop
+├── hooks/        Camera, face detection, recording
+├── lib/          Effects, face matching, WebM fix
+└── App.tsx
+```
+
+## Deployment
+
+Run `npm run build` and serve `dist/` as a static site from the **domain root** (model paths are absolute). Browsers allow camera access only over HTTPS or on localhost.
+
+## Limitations
+
+- The effects are visual and are **not a guaranteed anonymisation tool**. A face can show through at low intensity, or when detection is late or misses it.
+- Recording depends on browser support for `MediaRecorder` with WebM.
+- Effects run on the CPU, so frame rate depends on your device and on the number of faces.
+
+## Built with
+
+React 19, TypeScript, Vite, Tailwind CSS 4 and [MediaPipe Tasks Vision](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker).
+
+## License
+
+[MIT](LICENSE)

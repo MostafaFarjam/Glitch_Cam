@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #05060a;
+  --color-abyss: #080b12;
+  --color-neon-cyan: #22e4ff;
+  --color-neon-pink: #ff2e97;
+  --color-neon-violet: #8b5cf6;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", "Segoe UI Mono", Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-void);
+    color: #cbd5e1;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgba(34, 228, 255, 0.28);
+    color: #eafcff;
+  }
+}
+
+/* Ambient cyberpunk backdrop: neon wash + faint technical grid. */
+.bg-grid {
+  background-image:
+    radial-gradient(820px 460px at 12% -12%, rgba(34, 228, 255, 0.15), transparent 68%),
+    radial-gradient(760px 520px at 102% -4%, rgba(255, 46, 151, 0.13), transparent 62%),
+    radial-gradient(900px 700px at 50% 118%, rgba(139, 92, 246, 0.13), transparent 66%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    auto,
+    52px 52px,
+    52px 52px;
+}
+
+.bg-vignette {
+  background: radial-gradient(ellipse at 50% 45%, transparent 38%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+/* Title with periodic RGB slice glitching. */
+.glitch-title {
+  position: relative;
+  display: inline-block;
+  text-shadow:
+    0 0 22px rgba(34, 228, 255, 0.35),
+    0 0 60px rgba(34, 228, 255, 0.12);
+}
+
+.glitch-title::before,
+.glitch-title::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.glitch-title::before {
+  color: var(--color-neon-pink);
+  animation: glitch-slice-a 5.4s infinite steps(1);
+}
+
+.glitch-title::after {
+  color: var(--color-neon-cyan);
+  animation: glitch-slice-b 4.6s infinite steps(1);
+}
+
+@keyframes glitch-slice-a {
+  0%,
+  86%,
+  100% {
+    transform: translate(0, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+  87% {
+    transform: translate(-3px, -1px);
+    clip-path: inset(8% 0 62% 0);
+  }
+  90% {
+    transform: translate(2px, 1px);
+    clip-path: inset(46% 0 30% 0);
+  }
+  93% {
+    transform: translate(-4px, 0);
+    clip-path: inset(72% 0 4% 0);
+  }
+}
+
+@keyframes glitch-slice-b {
+  0%,
+  80%,
+  100% {
+    transform: translate(0, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+  81% {
+    transform: translate(3px, 1px);
+    clip-path: inset(24% 0 54% 0);
+  }
+  84% {
+    transform: translate(-2px, -1px);
+    clip-path: inset(58% 0 22% 0);
+  }
+  88% {
+    transform: translate(3px, 0);
+    clip-path: inset(90% 0 2% 0);
+  }
+}
+
+.badge-flicker {
+  animation: badge-flicker 2.8s ease-in-out infinite;
+}
+
+@keyframes badge-flicker {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  47% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.4;
+  }
+  53% {
+    opacity: 0.85;
+  }
+}
+
+/* Neon range slider. */
+.range-neon {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 26px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.range-neon::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22e4ff 0%, #8b5cf6 55%, #ff2e97 100%);
+  box-shadow:
+    0 0 12px rgba(34, 228, 255, 0.25),
+    inset 0 0 6px rgba(0, 0, 0, 0.35);
+}
+
+.range-neon::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -5px;
+  border-radius: 999px;
+  background: #eafcff;
+  border: 2px solid #05060a;
+  box-shadow:
+    0 0 0 1px rgba(34, 228, 255, 0.9),
+    0 0 14px rgba(34, 228, 255, 0.75);
+  transition: box-shadow 150ms ease;
+}
+
+.range-neon:hover::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 1px rgba(34, 228, 255, 1),
+    0 0 20px rgba(34, 228, 255, 0.95);
+}
+
+.range-neon:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 4px rgba(34, 228, 255, 0.28),
+    0 0 20px rgba(34, 228, 255, 0.95);
+}
+
+.range-neon::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22e4ff 0%, #8b5cf6 55%, #ff2e97 100%);
+}
+
+.range-neon::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #eafcff;
+  border: 2px solid #05060a;
+  box-shadow:
+    0 0 0 1px rgba(34, 228, 255, 0.9),
+    0 0 14px rgba(34, 228, 255, 0.75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glitch-title::before,
+  .glitch-title::after,
+  .badge-flicker,
+  .animate-pulse,
+  .animate-ping {
+    animation: none !important;
+  }
+}

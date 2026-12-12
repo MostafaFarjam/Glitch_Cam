@@ -10,6 +10,9 @@ Real-time glitch effects that lock onto your face. Face tracking and rendering r
 
 ## Features
 
+- **One face only** mode: glitches a single face (the largest at first) instead of everyone
+- **Tap to choose a face:** only that person stays glitched until you clear it or stop the camera. A returning face is recognised by its colours, which can fail with similar clothing or changed lighting
+
 - **Clean dark interface** with a control sidebar on desktop and a stacked layout on phones, inspired by [LearnHarness](https://github.com/amosblomqvist/learnharness)
 
 - **Face-locked effects** for up to 4 faces at once, with smoothed tracking and soft mask edges

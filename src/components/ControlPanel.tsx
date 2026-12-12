@@ -5,6 +5,10 @@ interface ControlPanelProps {
   settings: GlitchSettings;
   onIntensityChange: (value: number) => void;
   onEffectToggle: (key: EffectKey) => void;
+  single: boolean;
+  onSingleToggle: () => void;
+  selected: boolean;
+  onClearSelection: () => void;
   onMirrorToggle: () => void;
   mirrored: boolean;
   cameraStatus: CameraStatus;
@@ -85,6 +89,10 @@ export default function ControlPanel({
   settings,
   onIntensityChange,
   onEffectToggle,
+  single,
+  onSingleToggle,
+  selected,
+  onClearSelection,
   onMirrorToggle,
   mirrored,
   cameraStatus,
@@ -232,6 +240,22 @@ export default function ControlPanel({
         <p className="mt-1 font-mono text-[10px] leading-relaxed tracking-wide text-slate-500">
           Snapshot downloads the current glitched frame as a PNG.
         </p>
+      </section>
+
+      <section className={`${PANEL} p-4 sm:p-5`}>
+        <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">Faces</h2>
+        <button type="button" role="switch" aria-checked={single} onClick={onSingleToggle}
+          className={`w-full rounded-lg border px-3 py-2.5 text-left font-mono text-[11px] uppercase ${single ? "border-ink bg-white/10" : "border-line text-slate-500"}`}>
+          One face only: {single ? "on" : "off"}
+        </button>
+        <p className="mt-2 text-xs text-slate-500">
+          {selected ? "Locked on your chosen face. Other faces stay clean." : "Tap a face in the video to glitch only that person."}
+        </p>
+        {selected && (
+          <button type="button" onClick={onClearSelection} className="mt-2 w-full rounded-lg border border-line px-3 py-2 font-mono text-[11px] uppercase">
+            Clear chosen face
+          </button>
+        )}
       </section>
 
       <section className={`${PANEL} p-4 sm:p-5`}>

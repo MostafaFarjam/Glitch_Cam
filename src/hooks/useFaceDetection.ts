@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
-import { matchContours } from "../lib/contours";
+import { FaceTracker, type Detection } from "../lib/tracker";
 import type { DetectionStatus, FaceContour, FacePoint } from "../types";
 
 /** Served from public/ so no CDN request is needed at runtime. */
@@ -10,8 +10,6 @@ const MODEL_URL = `${import.meta.env.BASE_URL}models/face_landmarker.task`;
 /** How many faces the model may find at once. */
 const MAX_FACES = 4;
 
-const LOST_FACE_GRACE_MS = 320;
-const MISSING_CONTOUR_TIMEOUT_MS = 700;
 
 /** MediaPipe face-oval landmark ring: jaw, cheeks, forehead. */
 const FACE_OVAL_INDICES = [
@@ -21,39 +19,38 @@ const FACE_OVAL_INDICES = [
 
 interface UseFaceDetectionOptions {
   enabled: boolean;
-  /** 0 – 1, higher follows faster. */
-  smoothing?: number;
+  /** Glitch only one face. */
+  single: boolean;
 }
 
 export interface FaceDetectionApi {
   status: DetectionStatus;
   error: string | null;
   facePresent: boolean;
-  detect: (video: HTMLVideoElement, timestampMs: number) => FaceContour[] | null;
-  getContours: () => FaceContour[] | null;
+  detect: (video: HTMLVideoElement, timestampMs: number) => void;
+  getContours: () => FaceContour[];
+  selected: boolean;
+  selectAt: (x: number, y: number) => void;
+  clearSelection: () => void;
   reset: () => void;
 }
 
 const clamp01 = (value: number): number => (value < 0 ? 0 : value > 1 ? 1 : value);
 
-function mixContour(previous: FacePoint[], next: FacePoint[], alpha: number): FacePoint[] {
-  if (previous.length !== next.length) return next;
-  return next.map((point, index) => ({
-    x: previous[index].x + (point.x - previous[index].x) * alpha,
-    y: previous[index].y + (point.y - previous[index].y) * alpha,
-  }));
-}
+const sampler = document.createElement("canvas");
+sampler.width = sampler.height = 24;
 
-/**
- * Keep every face tied to the nearest face of the last frame, so smoothing never
- * blends two different people into one outline when the detector order changes.
- */
-function smoothFaces(previous: FaceContour[] | null, next: FaceContour[], alpha: number): FaceContour[] {
-  const matches = matchContours(previous, next);
-  return next.map((face, index) => {
-    const old = matches[index];
-    return old ? mixContour(old, face, alpha) : face;
-  });
+/** Coarse colour histogram of hair, face and upper clothing, used to recognise a returning face. */
+function signatureOf(video: HTMLVideoElement, contour: FaceContour): number[] {
+  const bins = new Array<number>(64).fill(0);
+  const ctx = sampler.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return bins;
+  const xs = contour.map((p) => p.x * video.videoWidth), ys = contour.map((p) => p.y * video.videoHeight);
+  const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+  ctx.drawImage(video, x, y - h * 0.2, Math.max(w, 1), Math.max(h * 1.9, 1), 0, 0, 24, 24);
+  const d = ctx.getImageData(0, 0, 24, 24).data;
+  for (let i = 0; i < d.length; i += 4) bins[(d[i] >> 6) * 16 + (d[i + 1] >> 6) * 4 + (d[i + 2] >> 6)] += 1 / 576;
+  return bins;
 }
 
 function landmarksToContour(landmarks: ReadonlyArray<{ x: number; y: number }>): FaceContour | null {
@@ -66,15 +63,17 @@ function landmarksToContour(landmarks: ReadonlyArray<{ x: number; y: number }>):
   return contour;
 }
 
-export function useFaceDetection({ enabled, smoothing = 0.72 }: UseFaceDetectionOptions): FaceDetectionApi {
+export function useFaceDetection({ enabled, single }: UseFaceDetectionOptions): FaceDetectionApi {
   const [status, setStatus] = useState<DetectionStatus>("idle");
   const [error, setError] = useState<string | null>(null);
   const [facePresent, setFacePresent] = useState(false);
 
   const landmarkerRef = useRef<FaceLandmarker | null>(null);
-  const contoursRef = useRef<FaceContour[] | null>(null);
+  const trackerRef = useRef(new FaceTracker());
+  const [selected, setSelected] = useState(false);
+  const singleRef = useRef(single);
+  singleRef.current = single;
   const presentRef = useRef(false);
-  const lastSeenAtRef = useRef(0);
   const lastTimestampRef = useRef(0);
   const mountedRef = useRef(true);
   /** Invalidates in-flight model loads (React StrictMode mounts effects twice). */
@@ -100,9 +99,9 @@ export function useFaceDetection({ enabled, smoothing = 0.72 }: UseFaceDetection
         baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" as const },
         runningMode: "VIDEO" as const,
         numFaces: MAX_FACES,
-        minFaceDetectionConfidence: 0.4,
-        minFacePresenceConfidence: 0.4,
-        minTrackingConfidence: 0.4,
+        minFaceDetectionConfidence: 0.35,
+        minFacePresenceConfidence: 0.35,
+        minTrackingConfidence: 0.35,
       };
 
       let landmarker: FaceLandmarker;
@@ -150,17 +149,17 @@ export function useFaceDetection({ enabled, smoothing = 0.72 }: UseFaceDetection
   }, []);
 
   const reset = useCallback(() => {
-    contoursRef.current = null;
+    trackerRef.current.reset();
+    setSelected(false);
     presentRef.current = false;
-    lastSeenAtRef.current = 0;
     lastTimestampRef.current = 0;
     setFacePresent(false);
   }, []);
 
   const detect = useCallback(
-    (video: HTMLVideoElement, timestampMs: number): FaceContour[] | null => {
+    (video: HTMLVideoElement, timestampMs: number): void => {
       const landmarker = landmarkerRef.current;
-      if (!landmarker || video.readyState < 2 || !video.videoWidth) return contoursRef.current;
+      if (!landmarker || video.readyState < 2 || !video.videoWidth) return;
 
       // MediaPipe needs strictly increasing timestamps in VIDEO mode.
       const timestamp = Math.max(Math.floor(timestampMs), lastTimestampRef.current + 1);
@@ -170,41 +169,36 @@ export function useFaceDetection({ enabled, smoothing = 0.72 }: UseFaceDetection
       try {
         result = landmarker.detectForVideo(video, timestamp);
       } catch {
-        return contoursRef.current;
+        return;
       }
 
       const now = performance.now();
-      const next: FaceContour[] = [];
+      const found: Detection[] = [];
       for (const landmarks of result.faceLandmarks ?? []) {
         const contour = landmarksToContour(landmarks);
-        if (contour) next.push(contour);
+        if (contour) found.push({ contour, signature: signatureOf(video, contour) });
       }
+      trackerRef.current.update(found, now);
 
-      if (next.length === 0) {
-        if (contoursRef.current && now - lastSeenAtRef.current > MISSING_CONTOUR_TIMEOUT_MS) {
-          contoursRef.current = null;
-        }
-        if (presentRef.current && now - lastSeenAtRef.current > LOST_FACE_GRACE_MS) {
-          presentRef.current = false;
-          setFacePresent(false);
-        }
-        return contoursRef.current;
+      const present = trackerRef.current.visible(singleRef.current, now).length > 0;
+      if (present !== presentRef.current) {
+        presentRef.current = present;
+        setFacePresent(present);
       }
-
-      lastSeenAtRef.current = now;
-      contoursRef.current = smoothFaces(contoursRef.current, next, smoothing);
-
-      if (!presentRef.current) {
-        presentRef.current = true;
-        setFacePresent(true);
-      }
-
-      return contoursRef.current;
     },
-    [smoothing],
+    [],
   );
 
-  const getContours = useCallback(() => contoursRef.current, []);
+  const getContours = useCallback(() => trackerRef.current.visible(singleRef.current, performance.now()), []);
 
-  return { status, error, facePresent, detect, getContours, reset };
+  const selectAt = useCallback((x: number, y: number) => {
+    setSelected(trackerRef.current.selectAt(x, y, performance.now()) !== null);
+  }, []);
+
+  const clearSelection = useCallback(() => {
+    trackerRef.current.selected = null;
+    setSelected(false);
+  }, []);
+
+  return { status, error, facePresent, detect, getContours, reset, selected, selectAt, clearSelection };
 }

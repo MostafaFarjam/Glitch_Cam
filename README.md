@@ -15,7 +15,7 @@ Real-time glitch effects that lock onto your face. Face tracking and rendering r
 
 ## Quick start
 
-Requires Node.js 20 or newer and a webcam.
+Requires Node.js (`^22.12.0 || ^24.0.0 || >=26.0.0`) and a webcam.
 
 ```bash
 git clone https://github.com/MostafaFarjam/Glitch_Cam.git

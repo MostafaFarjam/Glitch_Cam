@@ -74,28 +74,10 @@ export default function App() {
 
   return (
     <div className="relative min-h-dvh overflow-x-hidden bg-void text-slate-300">
-      <div className="bg-grid pointer-events-none fixed inset-0 z-0" aria-hidden="true" />
-      <div className="bg-vignette pointer-events-none fixed inset-0 z-0" aria-hidden="true" />
 
-      <div className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[1400px] flex-col gap-5 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
-        <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-          <div>
-            <div className="mb-2 flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.34em] text-neon-cyan/70">
-              <span className="h-px w-7 bg-neon-cyan/50" />
-              realtime vision engine
-            </div>
-            <h1
-              aria-label="Glitch Cam"
-              className="font-mono text-[2rem] font-black leading-none tracking-[0.14em] text-white sm:text-[2.75rem]"
-            >
-              <span aria-hidden="true" className="glitch-title" data-text="GLITCH CAM">
-                GLITCH CAM
-              </span>
-            </h1>
-            <p className="mt-2.5 max-w-md text-[13px] leading-relaxed text-slate-400">
-              AI finds your face. The glitch stays on it. Everything runs on this device.
-            </p>
-          </div>
+      <div className="flex min-h-dvh flex-col lg:pl-[290px]">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
+          <h1 className="font-title text-[26px] leading-tight text-ink">Glitch Cam</h1>
 
           <div className="flex flex-wrap items-center gap-2">
             <span
@@ -123,8 +105,8 @@ export default function App() {
           </div>
         </header>
 
-        <main className="grid flex-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_350px] xl:gap-5 2xl:grid-cols-[minmax(0,1fr)_380px]">
-          <section className="relative overflow-hidden rounded-2xl border border-white/10 bg-abyss/70 shadow-[0_30px_80px_-40px_rgba(0,0,0,1)] backdrop-blur">
+        <main className="flex-1 p-5">
+          <section className="mx-auto w-full max-w-5xl overflow-hidden rounded-lg border border-line bg-card">
             <div className="relative aspect-video w-full bg-black">
               <GlitchCanvas
                 videoRef={webcam.videoRef}
@@ -139,49 +121,41 @@ export default function App() {
                 className={`h-full w-full object-contain transition-opacity duration-300 ${running ? "opacity-100" : "opacity-0"}`}
               />
 
-              {/* Corner brackets */}
-              <div className="pointer-events-none absolute inset-3 z-10">
-                <span className="absolute left-0 top-0 h-5 w-5 border-l border-t border-neon-cyan/40" />
-                <span className="absolute right-0 top-0 h-5 w-5 border-r border-t border-neon-cyan/40" />
-                <span className="absolute bottom-0 left-0 h-5 w-5 border-b border-l border-neon-cyan/40" />
-                <span className="absolute bottom-0 right-0 h-5 w-5 border-b border-r border-neon-cyan/40" />
-              </div>
-
               {running && recording.recording && (
-                <div className="pointer-events-none absolute left-5 top-5 z-20 flex items-center gap-2 rounded-md border border-white/10 bg-black/55 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-slate-200 backdrop-blur">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500 shadow-[0_0_8px_2px_rgba(239,68,68,0.6)]" />
+                <div className="pointer-events-none absolute left-5 top-5 z-20 flex items-center gap-2 rounded-md border border-white/10 bg-black/55 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.22em] text-slate-200">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
                   rec {formatDuration(recording.seconds)}
                 </div>
               )}
 
               {running && (
-                <div className="pointer-events-none absolute right-5 top-5 z-20 rounded-md border border-white/10 bg-black/55 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-neon-cyan/90 backdrop-blur">
+                <div className="pointer-events-none absolute right-5 top-5 z-20 rounded-md border border-white/10 bg-black/55 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-neon-cyan/90">
                   {fps} fps
                 </div>
               )}
 
               {running && detection.status === "loading" && (
-                <div className="pointer-events-none absolute left-1/2 top-5 z-20 -translate-x-1/2 rounded-full border border-neon-cyan/30 bg-black/60 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-neon-cyan/80 backdrop-blur">
+                <div className="pointer-events-none absolute left-1/2 top-5 z-20 -translate-x-1/2 rounded-full border border-neon-cyan/30 bg-black/60 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-neon-cyan/80">
                   <span className="mr-2 inline-block h-1.5 w-1.5 animate-ping rounded-full bg-neon-cyan" />
                   loading face model
                 </div>
               )}
 
               {running && detection.status === "error" && (
-                <div className="absolute bottom-5 left-1/2 z-20 w-[calc(100%-2.5rem)] max-w-sm -translate-x-1/2 rounded-lg border border-amber-400/30 bg-black/70 px-3 py-2 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-amber-300/90 backdrop-blur">
+                <div className="absolute bottom-5 left-1/2 z-20 w-[calc(100%-2.5rem)] max-w-sm -translate-x-1/2 rounded-lg border border-amber-400/30 bg-black/70 px-3 py-2 text-center font-mono text-[10px] uppercase tracking-[0.12em] text-amber-300/90">
                   Face model offline. Showing plain video.
                 </div>
               )}
 
               {showNoFace && (
-                <div className="badge-flicker pointer-events-none absolute bottom-5 left-1/2 z-20 -translate-x-1/2 rounded-full border border-white/15 bg-black/60 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-slate-300 backdrop-blur">
+                <div className="badge-flicker pointer-events-none absolute bottom-5 left-1/2 z-20 -translate-x-1/2 rounded-full border border-white/15 bg-black/60 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-slate-300">
                   No face detected
                 </div>
               )}
 
               {running && detection.facePresent && (
-                <div className="pointer-events-none absolute bottom-5 left-5 z-20 hidden items-center gap-2 rounded-md border border-neon-cyan/25 bg-black/50 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-neon-cyan/80 backdrop-blur sm:flex">
-                  <span className="h-1.5 w-1.5 rounded-full bg-neon-cyan shadow-[0_0_8px_2px_rgba(34,228,255,0.6)]" />
+                <div className="pointer-events-none absolute bottom-5 left-5 z-20 hidden items-center gap-2 rounded-md border border-neon-cyan/25 bg-black/50 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-neon-cyan/80 sm:flex">
+                  <span className="h-1.5 w-1.5 rounded-full bg-neon-cyan" />
                   face locked
                 </div>
               )}
@@ -199,7 +173,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => void webcam.start()}
-                        className="mt-5 inline-flex items-center gap-2 rounded-xl border border-neon-cyan/60 bg-neon-cyan/15 px-5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-neon-cyan transition-all hover:bg-neon-cyan/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
+                        className="mt-5 inline-flex items-center gap-2 rounded-lg border border-neon-cyan/60 bg-neon-cyan/15 px-5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-neon-cyan transition-all hover:bg-neon-cyan/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60"
                       >
                         Try again
                       </button>
@@ -209,8 +183,8 @@ export default function App() {
                     </div>
                   ) : (
                     <div className="max-w-sm text-center">
-                      <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-neon-cyan/25 bg-neon-cyan/[0.06]">
-                        <span className={`flex h-12 w-12 items-center justify-center rounded-xl bg-black/40 text-neon-cyan ${webcam.status === "requesting" ? "animate-pulse" : ""}`}>
+                      <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-lg border border-neon-cyan/25 bg-neon-cyan/[0.06]">
+                        <span className={`flex h-12 w-12 items-center justify-center rounded-lg bg-black/40 text-neon-cyan ${webcam.status === "requesting" ? "animate-pulse" : ""}`}>
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6" aria-hidden="true">
                             <path d="m22 8-6 4 6 4V8Z" />
                             <rect x="2" y="6" width="14" height="12" rx="2.5" />
@@ -225,7 +199,7 @@ export default function App() {
                         type="button"
                         onClick={() => void webcam.start()}
                         disabled={webcam.status === "requesting"}
-                        className="mt-5 inline-flex items-center gap-2 rounded-xl border border-neon-cyan/60 bg-neon-cyan/15 px-6 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-neon-cyan transition-all hover:bg-neon-cyan/25 hover:shadow-[0_0_30px_-6px_rgba(34,228,255,0.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60 disabled:cursor-wait disabled:opacity-70"
+                        className="mt-5 inline-flex items-center gap-2 rounded-lg border border-neon-cyan/60 bg-neon-cyan/15 px-6 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-neon-cyan transition-all hover:bg-neon-cyan/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60 disabled:cursor-wait disabled:opacity-70"
                       >
                         {webcam.status === "requesting" ? "Requesting access…" : "Start camera"}
                       </button>
@@ -281,13 +255,6 @@ export default function App() {
           />
         </main>
 
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-600">
-          <span>Glitch Cam // local vision pipeline</span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-1 w-1 rounded-full bg-neon-cyan/60" />
-            no uploads · no backend · WebGL-free canvas processing
-          </span>
-        </footer>
       </div>
 
       {/* Hidden video that feeds the canvas. */}

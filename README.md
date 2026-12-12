@@ -2,16 +2,20 @@
 
 Real-time glitch effects that lock onto your face. Face tracking and rendering run entirely in your browser: no backend, no uploads.
 
-![Glitch Cam hiding two faces behind TV static](docs/screenshot.png)
+![Glitch Cam with the glitch locked onto a face, controls in the left sidebar](docs/screenshot.png)
+
+<sub>Demo input: NASA portrait of astronaut Eileen Collins (public domain).</sub>
 
 **[Try it live](https://mostafafarjam.github.io/Glitch_Cam/)** (works in the browser, nothing to install)
 
 ## Features
 
+- **Clean dark interface** with a control sidebar on desktop and a stacked layout on phones, inspired by [LearnHarness](https://github.com/amosblomqvist/learnharness)
+
 - **Face-locked effects** for up to 4 faces at once, with smoothed tracking and soft mask edges
 - **7 effects:** RGB Shift, Scanlines, Blocks, Noise, Static, Digital and Pixel Sort
 - **Intensity slider** and mirror (selfie) view
-- **PNG snapshots** and **WebM video recording** with optional microphone audio
+- **PNG snapshots** and **video recording** (WebM, or MP4 where WebM is unsupported) with optional microphone audio
 - **Live telemetry:** FPS, resolution and detection status
 - **Private by design:** camera frames are processed on your device
 
@@ -63,7 +67,7 @@ Every push to `main` is deployed to GitHub Pages by `.github/workflows/deploy.ym
 ## Limitations
 
 - The effects are visual and are **not a guaranteed anonymisation tool**. A face can show through at low intensity, or when detection is late or misses it.
-- Recording depends on browser support for `MediaRecorder` with WebM.
+- Recording depends on browser support for `MediaRecorder`.
 - Effects run on the CPU, so frame rate depends on your device and on the number of faces.
 
 ## Built with
@@ -72,4 +76,4 @@ React 19, TypeScript, Vite, Tailwind CSS 4 and [MediaPipe Tasks Vision](https://
 
 ## License
 
-[MIT](LICENSE)
+The code is [MIT](LICENSE). The bundled CMU Serif font is licensed under the [SIL OFL](src/fonts/OFL.txt).

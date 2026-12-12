@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { withWebmDuration } from "../lib/webmDuration";
 
-const MIME_CANDIDATES = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+const MIME_CANDIDATES = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
 
 const CAN_RECORD =
   typeof window !== "undefined" &&
@@ -26,7 +26,7 @@ function download(blob: Blob): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `glitch-cam-${new Date().toISOString().replace(/[:.]/g, "-")}.webm`;
+  link.download = `glitch-cam-${new Date().toISOString().replace(/[:.]/g, "-")}.${blob.type.includes("mp4") ? "mp4" : "webm"}`;
   document.body.appendChild(link);
   link.click();
   link.remove();

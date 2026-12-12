@@ -4,8 +4,8 @@ import { matchContours } from "../lib/contours";
 import type { DetectionStatus, FaceContour, FacePoint } from "../types";
 
 /** Served from public/ so no CDN request is needed at runtime. */
-const WASM_BASE = "/mediapipe";
-const MODEL_URL = "/models/face_landmarker.task";
+const WASM_BASE = `${import.meta.env.BASE_URL}mediapipe`;
+const MODEL_URL = `${import.meta.env.BASE_URL}models/face_landmarker.task`;
 
 /** How many faces the model may find at once. */
 const MAX_FACES = 4;

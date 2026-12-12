@@ -4,6 +4,8 @@ Real-time glitch effects that lock onto your face. Face tracking and rendering r
 
 ![Glitch Cam hiding two faces behind TV static](docs/screenshot.png)
 
+**[Try it live](https://mostafafarjam.github.io/Glitch_Cam/)** (works in the browser, nothing to install)
+
 ## Features
 
 - **Face-locked effects** for up to 4 faces at once, with smoothed tracking and soft mask edges
@@ -56,7 +58,7 @@ src/
 
 ## Deployment
 
-Run `npm run build` and serve `dist/` as a static site from the **domain root** (model paths are absolute). Browsers allow camera access only over HTTPS or on localhost.
+Every push to `main` is deployed to GitHub Pages by `.github/workflows/deploy.yml`. For another host, run `npm run build` and serve `dist/` over HTTPS (set `BASE_PATH` if it is not at the domain root).
 
 ## Limitations
 

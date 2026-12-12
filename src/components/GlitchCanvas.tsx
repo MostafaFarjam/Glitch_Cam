@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { RefObject } from "react";
+import type { PointerEvent, RefObject } from "react";
 import { matchContours } from "../lib/contours";
 import { applyGlitch } from "../lib/glitchEffects";
 import type { FaceContour, FacePoint, GlitchSettings } from "../types";
@@ -10,8 +10,9 @@ interface GlitchCanvasProps {
   active: boolean;
   settings: GlitchSettings;
   mirrored: boolean;
-  detect: (video: HTMLVideoElement, timestampMs: number) => FaceContour[] | null;
-  getContours: () => FaceContour[] | null;
+  detect: (video: HTMLVideoElement, timestampMs: number) => void;
+  getContours: () => FaceContour[];
+  onPick: (x: number, y: number) => void;
   onFpsChange: (fps: number) => void;
   onResolutionChange: (width: number, height: number) => void;
   className?: string;
@@ -19,7 +20,7 @@ interface GlitchCanvasProps {
 
 const MAX_WIDTH = 1280;
 /** Per-frame easing toward the detected contour, so the mask glides instead of snapping. */
-const CONTOUR_EASE_MS = 70;
+const CONTOUR_EASE_MS = 40;
 /** Slight outward offset so hair and jaw edges are covered. */
 const MASK_EXPAND = 1.07;
 
@@ -198,6 +199,7 @@ export default function GlitchCanvas({
   mirrored,
   detect,
   getContours,
+  onPick,
   onFpsChange,
   onResolutionChange,
   className,
@@ -356,5 +358,16 @@ export default function GlitchCanvas({
     };
   }, [active, canvasRef, videoRef, detect, getContours, onFpsChange, onResolutionChange]);
 
-  return <canvas ref={canvasRef} className={className} aria-label="Glitched camera preview" />;
+  /** Turn a tap on the letterboxed, maybe mirrored preview into video coordinates. */
+  const handlePointer = (event: PointerEvent<HTMLCanvasElement>) => {
+    const el = event.currentTarget, box = el.getBoundingClientRect();
+    const scale = Math.min(box.width / el.width, box.height / el.height);
+    const x = (event.clientX - box.left - (box.width - el.width * scale) / 2) / (el.width * scale);
+    const y = (event.clientY - box.top - (box.height - el.height * scale) / 2) / (el.height * scale);
+    onPick(mirrored ? 1 - x : x, y);
+  };
+
+  return (
+    <canvas ref={canvasRef} onPointerDown={handlePointer} className={`cursor-pointer ${className ?? ""}`} aria-label="Glitched camera preview. Tap a face to lock onto it." />
+  );
 }

@@ -11,7 +11,8 @@ import type { EffectKey, GlitchSettings } from "./types";
 export default function App() {
   const webcam = useWebcam();
   const running = webcam.status === "ready";
-  const detection = useFaceDetection({ enabled: running });
+  const [single, setSingle] = useState(false);
+  const detection = useFaceDetection({ enabled: running, single });
 
   const [settings, setSettings] = useState<GlitchSettings>(DEFAULT_SETTINGS);
   const [fps, setFps] = useState(0);
@@ -116,6 +117,7 @@ export default function App() {
                 mirrored={webcam.mirrored}
                 detect={detection.detect}
                 getContours={detection.getContours}
+                onPick={detection.selectAt}
                 onFpsChange={setFps}
                 onResolutionChange={handleResolution}
                 className={`h-full w-full object-contain transition-opacity duration-300 ${running ? "opacity-100" : "opacity-0"}`}
@@ -234,6 +236,10 @@ export default function App() {
             settings={settings}
             onIntensityChange={handleIntensityChange}
             onEffectToggle={handleEffectToggle}
+            single={single}
+            onSingleToggle={() => setSingle((value) => !value)}
+            selected={detection.selected}
+            onClearSelection={detection.clearSelection}
             onMirrorToggle={webcam.toggleMirror}
             mirrored={webcam.mirrored}
             cameraStatus={webcam.status}

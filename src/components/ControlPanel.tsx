@@ -35,16 +35,7 @@ const EFFECTS: ReadonlyArray<{ key: EffectKey; label: string; hint: string }> = 
   { key: "pixelSort", label: "Pixel Sort", hint: "Datamosh runs" },
 ];
 
-const PANEL = "relative overflow-hidden rounded-2xl border border-white/10 bg-abyss/80 backdrop-blur";
-
-function CameraIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d="m22 8-6 4 6 4V8Z" />
-      <rect x="2" y="6" width="14" height="12" rx="2.5" />
-    </svg>
-  );
-}
+const PANEL = "border-b border-line";
 
 function SnapshotIcon({ className }: { className?: string }) {
   return (
@@ -127,7 +118,7 @@ export default function ControlPanel({
           : "STANDBY";
 
   return (
-    <aside className="@container flex flex-col gap-4" aria-label="Glitch controls">
+    <aside className="flex flex-col border-line bg-void lg:fixed lg:inset-y-0 lg:left-0 lg:w-[290px] lg:overflow-y-auto lg:border-r" aria-label="Glitch controls">
       <section className={`${PANEL} p-4 sm:p-5`}>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">Signal</h2>
@@ -135,11 +126,11 @@ export default function ControlPanel({
             <span
               className={`h-1.5 w-1.5 rounded-full ${
                 running
-                  ? "bg-neon-cyan shadow-[0_0_8px_2px_rgba(34,228,255,0.7)]"
+                  ? "bg-neon-cyan"
                   : requesting
                     ? "animate-pulse bg-amber-300"
                     : cameraStatus === "error"
-                      ? "bg-red-400 shadow-[0_0_8px_2px_rgba(248,113,113,0.6)]"
+                      ? "bg-red-400"
                       : "bg-slate-600"
               }`}
             />
@@ -152,10 +143,10 @@ export default function ControlPanel({
             type="button"
             onClick={running ? onStop : onStart}
             disabled={requesting}
-            className={`group inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.2em] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/70 focus-visible:ring-offset-2 focus-visible:ring-offset-void disabled:cursor-wait disabled:opacity-70 ${
+            className={`group inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.2em] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/70 focus-visible:ring-offset-2 focus-visible:ring-offset-void disabled:cursor-wait disabled:opacity-70 ${
               running
-                ? "border-neon-pink/50 bg-neon-pink/10 text-neon-pink hover:bg-neon-pink/20 hover:shadow-[0_0_24px_-4px_rgba(255,46,151,0.6)]"
-                : "border-neon-cyan/60 bg-neon-cyan/15 text-neon-cyan hover:bg-neon-cyan/25 hover:shadow-[0_0_26px_-4px_rgba(34,228,255,0.65)]"
+                ? "border-neon-pink/50 bg-neon-pink/10 text-neon-pink hover:bg-neon-pink/20"
+                : "border-neon-cyan/60 bg-neon-cyan/15 text-neon-cyan hover:bg-neon-cyan/25"
             }`}
           >
             <Icon name={running ? "stop" : "play"} className="h-3 w-3" />
@@ -166,7 +157,7 @@ export default function ControlPanel({
             type="button"
             onClick={onSnapshot}
             disabled={!running}
-            className={`inline-flex items-center justify-center gap-2 rounded-xl border px-3.5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.16em] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink/70 disabled:cursor-not-allowed disabled:border-white/10 disabled:text-slate-600 ${
+            className={`inline-flex items-center justify-center gap-2 rounded-lg border px-3.5 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.16em] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink/70 disabled:cursor-not-allowed disabled:border-white/10 disabled:text-slate-600 ${
               snapshotFlash
                 ? "border-emerald-400/60 bg-emerald-400/15 text-emerald-300"
                 : "border-white/15 bg-white/[0.03] text-slate-300 hover:border-neon-pink/50 hover:text-neon-pink"
@@ -183,16 +174,16 @@ export default function ControlPanel({
           onClick={onRecordToggle}
           disabled={recordDisabled}
           aria-pressed={recording}
-          className={`mt-2.5 inline-flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.2em] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink/70 disabled:cursor-not-allowed disabled:border-white/10 disabled:text-slate-600 ${
+          className={`mt-2.5 inline-flex w-full items-center justify-center gap-2 rounded-lg border px-4 py-3 font-mono text-[11px] font-bold uppercase tracking-[0.2em] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-pink/70 disabled:cursor-not-allowed disabled:border-white/10 disabled:text-slate-600 ${
             recording
-              ? "border-red-400/60 bg-red-500/15 text-red-200 hover:bg-red-500/25 hover:shadow-[0_0_24px_-4px_rgba(248,113,113,0.6)]"
+              ? "border-red-400/60 bg-red-500/15 text-red-200 hover:bg-red-500/25"
               : "border-white/15 bg-white/[0.03] text-slate-300 hover:border-neon-pink/50 hover:text-neon-pink"
           }`}
         >
           <span
             className={`h-2.5 w-2.5 rounded-full ${
               recording
-                ? "animate-pulse bg-red-400 shadow-[0_0_8px_2px_rgba(248,113,113,0.7)]"
+                ? "animate-pulse bg-red-400"
                 : "bg-slate-600"
             }`}
           />
@@ -220,7 +211,7 @@ export default function ControlPanel({
             <span
               className={`absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full transition-all duration-200 ${
                 micOn
-                  ? "left-[22px] bg-neon-cyan shadow-[0_0_10px_2px_rgba(34,228,255,0.5)]"
+                  ? "left-[22px] bg-neon-cyan"
                   : "left-[3px] bg-slate-400"
               }`}
             />
@@ -246,7 +237,7 @@ export default function ControlPanel({
       <section className={`${PANEL} p-4 sm:p-5`}>
         <div className="flex items-end justify-between">
           <h2 className="text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">Intensity</h2>
-          <span className="font-mono text-2xl font-bold leading-none text-neon-cyan [text-shadow:0_0_18px_rgba(34,228,255,0.55)] tabular-nums">
+          <span className="font-mono text-2xl font-bold leading-none text-neon-cyan tabular-nums">
             {String(settings.intensity).padStart(2, "0")}
             <span className="ml-0.5 text-xs text-neon-cyan/60">%</span>
           </span>
@@ -303,7 +294,7 @@ export default function ControlPanel({
                 <span
                   className={`h-2 w-2 shrink-0 rounded-full transition-all ${
                     enabled
-                      ? "bg-neon-cyan shadow-[0_0_9px_2px_rgba(34,228,255,0.65)]"
+                      ? "bg-neon-cyan"
                       : "bg-slate-700 group-hover:bg-slate-600"
                   }`}
                 />
@@ -330,7 +321,7 @@ export default function ControlPanel({
             <span
               className={`absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full transition-all duration-200 ${
                 mirrored
-                  ? "left-[22px] bg-neon-cyan shadow-[0_0_10px_2px_rgba(34,228,255,0.5)]"
+                  ? "left-[22px] bg-neon-cyan"
                   : "left-[3px] bg-slate-400"
               }`}
             />
@@ -348,7 +339,7 @@ export default function ControlPanel({
         </dl>
       </section>
 
-      <section className="relative overflow-hidden rounded-2xl border border-neon-cyan/20 bg-neon-cyan/[0.04] p-4">
+      <section className="mt-auto p-4">
         <div className="flex items-start gap-3">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 h-4 w-4 shrink-0 text-neon-cyan/80" aria-hidden="true">
             <rect x="4" y="10" width="16" height="10" rx="2" />
@@ -361,7 +352,6 @@ export default function ControlPanel({
             </p>
           </div>
         </div>
-        <CameraIcon className="pointer-events-none absolute -bottom-4 -right-4 h-20 w-20 text-neon-cyan/5" />
       </section>
     </aside>
   );

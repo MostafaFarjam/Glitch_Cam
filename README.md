@@ -10,25 +10,36 @@ Real-time glitch effects that lock onto your face. Face tracking and rendering r
 
 ## Features
 
-- **Video files:** open a video, apply the same effects and modes, then export it with its original sound. Export runs in real time, so keep the tab visible
+**Sources**
+- Live webcam, or your own video file exported with its original sound
 
-- **All moving things** mode: glitches whatever moves instead of faces. Keep the camera still; a face that does not move stays visible
+**What gets glitched**
+- **Faces** (default): up to 4 at once, with stable tracking and soft mask edges
+- **One face only:** a single face, the largest at first
+- **Tap to choose:** only the person you tap. A returning face is recognised by its colours, which can fail with similar clothing or changed lighting
+- **All moving things:** whatever moves instead of faces. Keep the camera still; anything motionless stays visible
 
-- **One face only** mode: glitches a single face (the largest at first) instead of everyone
-- **Tap to choose a face:** only that person stays glitched until you clear it or stop the camera. A returning face is recognised by its colours, which can fail with similar clothing or changed lighting
+**Effects**
+- RGB Shift, Scanlines, Blocks, Noise, Static, **Datamosh** (stale pixels melt and drag with motion) and Pixel Sort
+- Intensity slider and mirror view
 
-- **Clean dark interface** with a control sidebar on desktop and a stacked layout on phones, inspired by [LearnHarness](https://github.com/amosblomqvist/learnharness)
+**Output**
+- PNG snapshots
+- MP4 (H.264) video, or WebM where the browser cannot encode MP4, with optional microphone audio
 
-- **Face-locked effects** for up to 4 faces at once, with smoothed tracking and soft mask edges
-- **7 effects:** RGB Shift, Scanlines, Blocks, Noise, Static, Datamosh and Pixel Sort
-- **Intensity slider** and mirror (selfie) view
-- **PNG snapshots** and **video recording** in MP4 (H.264), or WebM where the browser cannot encode MP4, with optional microphone audio
-- **Live telemetry:** FPS, resolution and detection status
-- **Private by design:** camera frames are processed on your device
+**Private by design:** everything is processed on your device. Nothing is uploaded.
+
+The interface is inspired by [LearnHarness](https://github.com/amosblomqvist/learnharness), and the Datamosh effect by [Supermosh](https://github.com/supermosh/supermosh.github.io) (written from scratch here).
+
+## How to use
+
+1. Click **Start camera**, or **Open video file** below the picture.
+2. Choose a target and effects in the sidebar.
+3. For the camera, use **Snap** or **Record video**. For a file, use **Export glitched video**. Export runs in real time, so keep the tab visible.
 
 ## Quick start
 
-Requires Node.js (`^22.12.0 || ^24.0.0 || >=26.0.0`) and a webcam.
+Requires Node.js (`^22.12.0 || ^24.0.0 || >=26.0.0`) and, for live mode, a webcam.
 
 ```bash
 git clone https://github.com/MostafaFarjam/Glitch_Cam.git
@@ -54,16 +65,16 @@ Open <http://127.0.0.1:5173>, click **Start camera** and allow access.
 
 ## How it works
 
-1. `useWebcam` opens the camera stream.
-2. `useFaceDetection` runs MediaPipe Face Landmarker (GPU, with CPU fallback) and extracts each face outline. Detection is throttled according to the frame rate.
-3. `GlitchCanvas` draws the frame on a 2D canvas, applies the effects to the face region and blends it through a feathered mask.
+1. `useWebcam` feeds a `<video>` element from the camera or from your file.
+2. `useFaceDetection` runs MediaPipe Face Landmarker (GPU, with CPU fallback) and extracts each face outline; `FaceTracker` gives each face a stable ID. Detection is throttled according to the frame rate.
+3. `GlitchCanvas` draws the frame on a 2D canvas, applies the effects to the faces (or, in motion mode, to whatever moved) and blends them through a mask.
 4. `useRecording` captures the canvas with `MediaRecorder` and saves MP4, or WebM with its missing duration added so it is seekable.
 
 ```
 src/
 ├── components/   UI controls and render loop
 ├── hooks/        Camera, face detection, recording
-├── lib/          Effects, face matching, WebM fix
+├── lib/          Effects, datamosh, face tracker, motion mask, WebM fix
 └── App.tsx
 ```
 

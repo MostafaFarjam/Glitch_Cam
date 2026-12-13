@@ -238,7 +238,7 @@ export default function ControlPanel({
 
         <p className="mt-2.5 font-mono text-[10px] leading-relaxed tracking-wide text-slate-500">
           {canRecord
-            ? "Record saves the glitched preview as a video when you stop it."
+            ? "Record saves the glitched preview as an MP4 video (WebM on unsupported browsers)."
             : "Video recording is not available in this browser."}
         </p>
         <p className="mt-1 font-mono text-[10px] leading-relaxed tracking-wide text-slate-500">

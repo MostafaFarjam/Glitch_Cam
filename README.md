@@ -10,6 +10,8 @@ Real-time glitch effects that lock onto your face. Face tracking and rendering r
 
 ## Features
 
+- **Video files:** open a video, apply the same effects and modes, then export it with its original sound. Export runs in real time, so keep the tab visible
+
 - **All moving things** mode: glitches whatever moves instead of faces. Keep the camera still; a face that does not move stays visible
 
 - **One face only** mode: glitches a single face (the largest at first) instead of everyone

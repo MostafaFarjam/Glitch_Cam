@@ -72,6 +72,11 @@ export class FaceTracker {
     );
   }
 
+  /** Call when the video jumps: faces are then matched by looks, not by position. */
+  rewind() {
+    for (const t of this.tracks) t.seenAt = -Infinity;
+  }
+
   /** Select the face under a point in video coordinates. */
   selectAt(x: number, y: number, now: number): number | null {
     const hit = this.tracks.find((t) => now - t.seenAt < HOLD_MS && Math.hypot(t.x - x, t.y - y) < t.size * 0.7);

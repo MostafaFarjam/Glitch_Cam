@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { PointerEvent, RefObject } from "react";
 import { matchContours } from "../lib/contours";
+import { Datamosh } from "../lib/datamosh";
 import { applyGlitch } from "../lib/glitchEffects";
 import type { FaceContour, FacePoint, GlitchSettings } from "../types";
 
@@ -231,6 +232,7 @@ export default function GlitchCanvas({
     const maskCtx = maskCanvas.getContext("2d", { alpha: true });
     if (!layerCtx || !maskCtx) return;
 
+    const engine = new Datamosh();
     let frameId = 0;
     let previousFrameAt = performance.now();
     let lastDetectAt = 0;
@@ -339,6 +341,7 @@ export default function GlitchCanvas({
         { x: 0, y: 0, width: region.width, height: region.height },
         settingsRef.current,
         now,
+        { engine, x: region.x, y: region.y, width, height },
       );
 
       // Soft face masks: opaque on each face, fading out past the jaw and hairline.

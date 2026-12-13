@@ -6,7 +6,7 @@ export type EffectKey =
   | "blocks"
   | "noise"
   | "staticNoise"
-  | "digital"
+  | "datamosh"
   | "pixelSort";
 
 export interface GlitchSettings {
@@ -18,8 +18,8 @@ export interface GlitchSettings {
   noise: boolean;
   /** Analogue TV snow: bright monochrome grain. */
   staticNoise: boolean;
-  /** Broken digital signal: black field, saturated bars, dithered blocks. */
-  digital: boolean;
+  /** Stale face pixels dragged by motion. */
+  datamosh: boolean;
   /** Optional datamosh-style pixel sorting. */
   pixelSort: boolean;
 }
@@ -30,8 +30,8 @@ export const DEFAULT_SETTINGS: GlitchSettings = {
   scanlines: true,
   blocks: true,
   noise: true,
-  staticNoise: true,
-  digital: true,
+  staticNoise: false,
+  datamosh: true,
   pixelSort: false,
 };
 

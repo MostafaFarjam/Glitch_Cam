@@ -35,7 +35,7 @@ const EFFECTS: ReadonlyArray<{ key: EffectKey; label: string; hint: string }> = 
   { key: "blocks", label: "Blocks", hint: "Displaced slices" },
   { key: "noise", label: "Noise", hint: "Signal grain" },
   { key: "staticNoise", label: "Static", hint: "TV snow" },
-  { key: "digital", label: "Digital", hint: "Broken signal" },
+  { key: "datamosh", label: "Datamosh", hint: "Melting motion" },
   { key: "pixelSort", label: "Pixel Sort", hint: "Datamosh runs" },
 ];
 

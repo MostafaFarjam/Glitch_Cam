@@ -45,7 +45,8 @@ export interface RecordingApi {
   micOn: boolean;
   micBlocked: boolean;
   toggleMic: () => void;
-  start: () => void;
+  /** Pass a track to record it instead of the microphone. */
+  start: (audio?: MediaStreamTrack | null) => void;
   stop: () => void;
   toggle: () => void;
 }
@@ -75,7 +76,7 @@ export function useRecording({ canvasRef }: UseRecordingOptions): RecordingApi {
     }
   }, []);
 
-  const start = useCallback(() => {
+  const start = useCallback((audio?: MediaStreamTrack | null) => {
     const canvas = canvasRef.current;
     // streamRef is set at once, so a second click cannot open a second capture.
     if (!canvas || streamRef.current || !CAN_RECORD) return;
@@ -151,6 +152,11 @@ export function useRecording({ canvasRef }: UseRecordingOptions): RecordingApi {
         setSeconds(Math.floor((performance.now() - startedAtRef.current) / 1000));
       }, 500);
     };
+
+    if (audio !== undefined) {
+      begin(audio);
+      return;
+    }
 
     if (!micOnRef.current) {
       begin(null);

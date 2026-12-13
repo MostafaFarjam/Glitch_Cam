@@ -50,6 +50,11 @@ export interface WebcamApi {
   start: () => Promise<void>;
   stop: () => void;
   toggleMirror: () => void;
+  /** Name of the loaded video file, or null when the source is the camera. */
+  fileName: string | null;
+  openFile: (file: File) => Promise<void>;
+  /** The loaded file's sound, for the export. */
+  fileAudio: () => MediaStreamTrack | null;
 }
 
 export function useWebcam(): WebcamApi {
@@ -60,6 +65,9 @@ export function useWebcam(): WebcamApi {
   const [mirrored, setMirrored] = useState(true);
   /** Invalidates a start request when the user stops or leaves before it resolves. */
   const requestIdRef = useRef(0);
+  const [fileName, setFileName] = useState<string | null>(null);
+  const fileUrlRef = useRef<string | null>(null);
+  const audioRef = useRef<{ context: AudioContext; out: MediaStreamAudioDestinationNode } | null>(null);
 
   const releaseStream = useCallback(() => {
     streamRef.current?.getTracks().forEach((track) => track.stop());
@@ -68,7 +76,14 @@ export function useWebcam(): WebcamApi {
     if (video) {
       video.pause();
       video.srcObject = null;
+      if (fileUrlRef.current) {
+        URL.revokeObjectURL(fileUrlRef.current);
+        fileUrlRef.current = null;
+        video.removeAttribute("src");
+        video.load();
+      }
     }
+    setFileName(null);
   }, []);
 
   const start = useCallback(async () => {
@@ -97,6 +112,8 @@ export function useWebcam(): WebcamApi {
       return;
     }
 
+    releaseStream();
+    setMirrored(true);
     const requestId = ++requestIdRef.current;
     setStatus("requesting");
     setError(null);
@@ -144,6 +161,42 @@ export function useWebcam(): WebcamApi {
     setError(null);
   }, [releaseStream]);
 
+  const openFile = useCallback(async (file: File) => {
+    const video = videoRef.current;
+    if (!video) return;
+    releaseStream();
+    const requestId = ++requestIdRef.current;
+    setError(null);
+    // An element can be wired into Web Audio only once, so keep the graph.
+    if (!audioRef.current && typeof AudioContext !== "undefined") {
+      const context = new AudioContext();
+      const source = context.createMediaElementSource(video);
+      const out = context.createMediaStreamDestination();
+      source.connect(out);
+      source.connect(context.destination);
+      audioRef.current = { context, out };
+    }
+    void audioRef.current?.context.resume();
+    fileUrlRef.current = URL.createObjectURL(file);
+    video.src = fileUrlRef.current;
+    video.muted = false;
+    video.loop = true;
+    try {
+      await video.play();
+      if (requestId !== requestIdRef.current) return;
+      setMirrored(false);
+      setFileName(file.name);
+      setStatus("ready");
+    } catch {
+      if (requestId !== requestIdRef.current) return;
+      releaseStream();
+      setError({ kind: "unsupported", title: "Cannot play this video", message: "The browser could not open this file.", hint: "Try an MP4 (H.264) or WebM file." });
+      setStatus("error");
+    }
+  }, [releaseStream]);
+
+  const fileAudio = useCallback(() => audioRef.current?.out.stream.getAudioTracks()[0]?.clone() ?? null, []);
+
   const toggleMirror = useCallback(() => setMirrored((value) => !value), []);
 
   // Stop the stream when the component unmounts so the camera light turns off.
@@ -155,5 +208,5 @@ export function useWebcam(): WebcamApi {
     [releaseStream],
   );
 
-  return { videoRef, status, error, mirrored, start, stop, toggleMirror };
+  return { videoRef, status, error, mirrored, start, stop, toggleMirror, fileName, openFile, fileAudio };
 }

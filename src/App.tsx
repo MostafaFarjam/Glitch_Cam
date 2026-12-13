@@ -34,11 +34,48 @@ export default function App() {
   }, []);
 
   const handleStop = useCallback(() => {
+    endExportRef.current?.();
     stopRecording();
     webcam.stop();
     detection.reset();
     setFps(0);
   }, [stopRecording, webcam, detection]);
+
+  const [exporting, setExporting] = useState(false);
+  const endExportRef = useRef<(() => void) | null>(null);
+
+  /** Play the file once from the start and record the glitched picture. */
+  const toggleExport = useCallback(() => {
+    if (endExportRef.current) return endExportRef.current();
+    const video = webcam.videoRef.current;
+    if (!video) return;
+    let timer = 0;
+    const finish = () => {
+      window.clearTimeout(timer);
+      video.removeEventListener("ended", finish);
+      video.removeEventListener("seeked", ready);
+      endExportRef.current = null;
+      setExporting(false);
+      stopRecording();
+      video.loop = true;
+      void video.play().catch(() => {});
+    };
+    const ready = () => {
+      // Give detection time to find faces on the first frame before recording it.
+      timer = window.setTimeout(() => {
+        recording.start(webcam.fileAudio());
+        video.addEventListener("ended", finish);
+        void video.play().catch(finish);
+      }, 600);
+    };
+    endExportRef.current = finish;
+    setExporting(true);
+    video.pause();
+    video.loop = false;
+    detection.rewind();
+    video.addEventListener("seeked", ready, { once: true });
+    video.currentTime = 0;
+  }, [webcam, detection, recording, stopRecording]);
 
   const handleResolution = useCallback((width: number, height: number) => {
     setResolution(`${width} × ${height}`);
@@ -96,7 +133,7 @@ export default function App() {
                   running ? "animate-pulse bg-neon-cyan" : webcam.status === "error" ? "bg-red-400" : "bg-slate-600"
                 }`}
               />
-              {running ? "Camera live" : webcam.status === "requesting" ? "Awaiting access" : "Camera standby"}
+              {webcam.fileName ? "Video file" : running ? "Camera live" : webcam.status === "requesting" ? "Awaiting access" : "Camera standby"}
             </span>
             <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-slate-500">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-3 w-3" aria-hidden="true">
@@ -234,6 +271,31 @@ export default function App() {
             </div>
           </section>
 
+          <div className="mx-auto mt-3 flex w-full max-w-5xl flex-wrap items-center gap-2 font-mono text-[11px] uppercase">
+            <label className="cursor-pointer rounded-lg border border-line px-4 py-2.5 focus-within:border-ink">
+              Open video file
+              <input type="file" accept="video/*" className="sr-only" disabled={exporting}
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (!file) return;
+                  stopRecording();
+                  detection.reset();
+                  void webcam.openFile(file);
+                }} />
+            </label>
+            {webcam.fileName && (
+              <>
+                <button type="button" onClick={toggleExport} disabled={!recording.supported} className="rounded-lg border border-ink px-4 py-2.5 uppercase">
+                  {exporting ? "Stop export" : "Export glitched video"}
+                </button>
+                <span className="normal-case text-slate-500">
+                  {exporting ? "Exporting in real time. Keep this tab open." : webcam.fileName}
+                </span>
+              </>
+            )}
+          </div>
+
           <ControlPanel
             settings={settings}
             onIntensityChange={handleIntensityChange}
@@ -255,7 +317,7 @@ export default function App() {
             recording={recording.recording}
             recordSeconds={recording.seconds}
             canRecord={recording.supported}
-            onRecordToggle={recording.toggle}
+            onRecordToggle={webcam.fileName ? toggleExport : recording.toggle}
             micOn={recording.micOn}
             micBlocked={recording.micBlocked}
             onMicToggle={recording.toggleMic}

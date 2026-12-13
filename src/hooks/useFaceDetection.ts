@@ -32,6 +32,7 @@ export interface FaceDetectionApi {
   selected: boolean;
   selectAt: (x: number, y: number) => void;
   clearSelection: () => void;
+  rewind: () => void;
   reset: () => void;
 }
 
@@ -195,10 +196,12 @@ export function useFaceDetection({ enabled, single }: UseFaceDetectionOptions): 
     setSelected(trackerRef.current.selectAt(x, y, performance.now()) !== null);
   }, []);
 
+  const rewind = useCallback(() => trackerRef.current.rewind(), []);
+
   const clearSelection = useCallback(() => {
     trackerRef.current.selected = null;
     setSelected(false);
   }, []);
 
-  return { status, error, facePresent, detect, getContours, reset, selected, selectAt, clearSelection };
+  return { status, error, facePresent, detect, getContours, reset, selected, selectAt, clearSelection, rewind };
 }

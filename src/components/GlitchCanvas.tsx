@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { PointerEvent, RefObject } from "react";
 import { matchContours } from "../lib/contours";
 import { Datamosh } from "../lib/datamosh";
+import { MotionMask } from "../lib/motion";
 import { applyGlitch } from "../lib/glitchEffects";
 import type { FaceContour, FacePoint, GlitchSettings } from "../types";
 
@@ -11,6 +12,8 @@ interface GlitchCanvasProps {
   active: boolean;
   settings: GlitchSettings;
   mirrored: boolean;
+  /** Glitch everything that moves instead of faces. */
+  motionMode: boolean;
   detect: (video: HTMLVideoElement, timestampMs: number) => void;
   getContours: () => FaceContour[];
   onPick: (x: number, y: number) => void;
@@ -198,6 +201,7 @@ export default function GlitchCanvas({
   active,
   settings,
   mirrored,
+  motionMode,
   detect,
   getContours,
   onPick,
@@ -208,10 +212,12 @@ export default function GlitchCanvas({
   // Live values for the render loop without restarting it on every UI change.
   const settingsRef = useRef(settings);
   const mirroredRef = useRef(mirrored);
+  const motionRef = useRef(motionMode);
 
   useEffect(() => {
     settingsRef.current = settings;
     mirroredRef.current = mirrored;
+    motionRef.current = motionMode;
   });
 
   useEffect(() => {
@@ -233,6 +239,9 @@ export default function GlitchCanvas({
     if (!layerCtx || !maskCtx) return;
 
     const engine = new Datamosh();
+    const motion = new MotionMask();
+    const small = document.createElement("canvas");
+    const smallCtx = small.getContext("2d", { willReadFrequently: true });
     let frameId = 0;
     let previousFrameAt = performance.now();
     let lastDetectAt = 0;
@@ -292,7 +301,9 @@ export default function GlitchCanvas({
         fpsWindowStart = now;
       }
 
-      const targetContours = getContours();
+      const moving = motionRef.current;
+      if (!moving) motion.reset();
+      const targetContours = moving ? null : getContours();
       displayContours = targetContours
         ? easeContours(displayContours, targetContours, 1 - Math.exp(-dt / CONTOUR_EASE_MS))
         : null;
@@ -304,6 +315,31 @@ export default function GlitchCanvas({
       }
       ctx.drawImage(video, 0, 0, width, height);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+      if (moving) {
+        if (!smallCtx) return;
+        const sw = 160, sh = Math.max(2, Math.round((160 * height) / width));
+        if (small.width !== sw || small.height !== sh) { small.width = sw; small.height = sh; }
+        smallCtx.drawImage(canvas, 0, 0, sw, sh);
+        const pixels = smallCtx.getImageData(0, 0, sw, sh);
+        const shape = smallCtx.createImageData(sw, sh);
+        const box = motion.update(pixels.data, shape.data, sw, sh);
+        if (!box || settingsRef.current.intensity <= 0) return;
+        smallCtx.putImageData(shape, 0, 0);
+
+        const scaleX = width / sw, scaleY = height / sh;
+        const x = Math.floor(box.x * scaleX), y = Math.floor(box.y * scaleY);
+        const w = Math.min(width - x, Math.ceil(box.width * scaleX)), h = Math.min(height - y, Math.ceil(box.height * scaleY));
+        if (layer.width !== w || layer.height !== h) { layer.width = w; layer.height = h; }
+        layerCtx.globalCompositeOperation = "source-over";
+        layerCtx.drawImage(canvas, x, y, w, h, 0, 0, w, h);
+        applyGlitch(layerCtx, { x: 0, y: 0, width: w, height: h }, settingsRef.current, now, { engine, x, y, width, height });
+        layerCtx.globalCompositeOperation = "destination-in";
+        layerCtx.drawImage(small, box.x, box.y, box.width, box.height, 0, 0, w, h);
+        layerCtx.globalCompositeOperation = "source-over";
+        ctx.drawImage(layer, x, y);
+        return;
+      }
 
       const mask = displayContours ? buildMask(displayContours, width, height, isMirrored) : null;
       if (!mask) return;

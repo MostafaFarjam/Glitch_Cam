@@ -16,7 +16,7 @@ Real-time glitch effects that lock onto your face. Face tracking and rendering r
 - **Clean dark interface** with a control sidebar on desktop and a stacked layout on phones, inspired by [LearnHarness](https://github.com/amosblomqvist/learnharness)
 
 - **Face-locked effects** for up to 4 faces at once, with smoothed tracking and soft mask edges
-- **7 effects:** RGB Shift, Scanlines, Blocks, Noise, Static, Digital and Pixel Sort
+- **7 effects:** RGB Shift, Scanlines, Blocks, Noise, Static, Datamosh and Pixel Sort
 - **Intensity slider** and mirror (selfie) view
 - **PNG snapshots** and **video recording** (WebM, or MP4 where WebM is unsupported) with optional microphone audio
 - **Live telemetry:** FPS, resolution and detection status

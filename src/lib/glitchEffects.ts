@@ -1,3 +1,4 @@
+import type { Datamosh } from "./datamosh";
 import type { GlitchSettings } from "../types";
 
 export interface Region {
@@ -198,18 +199,6 @@ export function drawScanlines(
   ctx.restore();
 }
 
-/** Saturated colours that read as a broken digital signal. */
-const SIGNAL_COLORS: ReadonlyArray<readonly [number, number, number]> = [
-  [0, 255, 255],
-  [255, 0, 200],
-  [0, 255, 120],
-  [255, 255, 0],
-  [255, 40, 40],
-  [255, 255, 255],
-  [130, 60, 255],
-  [30, 120, 255],
-];
-
 /** Analogue TV snow: bright monochrome grain with dark dropouts. */
 export function applyStaticNoise(
   data: Uint8ClampedArray,
@@ -234,104 +223,6 @@ export function applyStaticNoise(
 }
 
 /**
- * Broken digital signal: a darkened field with saturated bars, dithered source
- * blocks and narrow column tears.
- */
-export function applyDigitalGlitch(
-  src: Uint8ClampedArray,
-  data: Uint8ClampedArray,
-  width: number,
-  height: number,
-  intensity: number,
-  timeMs: number,
-): void {
-  const rng = mulberry32(Math.floor(timeMs / 70) + 0x1f83d9ab);
-
-  // Kill most of the picture first, so the bright bars read on a dark field.
-  // Snow from applyStaticNoise keeps a faint glow, which reads as dead air.
-  const keep = 0.62 - 0.4 * intensity;
-  for (let i = 0; i < data.length; i += 4) {
-    data[i] *= keep;
-    data[i + 1] *= keep;
-    data[i + 2] *= keep;
-  }
-
-  const ditherBlock = 2 + Math.round(intensity * 3);
-  const bars = Math.round(16 + intensity * 52);
-
-  for (let bar = 0; bar < bars; bar++) {
-    const barHeight = 1 + Math.round(rng() * (2 + intensity * 14));
-    const top = Math.floor(rng() * height);
-    const bottom = Math.min(height, top + barHeight);
-    const startX = Math.floor(rng() * width);
-    const endX = Math.min(width, startX + Math.max(6, Math.round((0.05 + rng() * 0.9) * width)));
-    const style = rng();
-
-    if (style < 0.4) {
-      const color = SIGNAL_COLORS[Math.floor(rng() * SIGNAL_COLORS.length)];
-      for (let y = top; y < bottom; y++) {
-        const row = y * width * 4;
-        for (let x = startX; x < endX; x++) {
-          const i = row + x * 4;
-          data[i] = color[0];
-          data[i + 1] = color[1];
-          data[i + 2] = color[2];
-        }
-      }
-      continue;
-    }
-
-    const shift = Math.round((rng() * 2 - 1) * width * (0.05 + 0.35 * intensity));
-
-    for (let y = top; y < bottom; y++) {
-      const row = y * width * 4;
-      const cell = Math.floor(y / ditherBlock);
-      for (let x = startX; x < endX; x++) {
-        const i = row + x * 4;
-        const from = row + clamp(x + shift, 0, width - 1) * 4;
-        const luma = src[from] * 0.299 + src[from + 1] * 0.587 + src[from + 2] * 0.114;
-
-        if (style < 0.72) {
-          // Hard black-and-white checkerboard, like a corrupted dither pass.
-          const checker = (Math.floor(x / ditherBlock) + cell) % 2 === 0;
-          const on = luma > 150 ? true : luma > 60 ? checker : false;
-          const value = on ? 255 : 0;
-          data[i] = value;
-          data[i + 1] = value;
-          data[i + 2] = value;
-        } else {
-          // Chromatic split of the source row.
-          const blue = row + clamp(x - shift, 0, width - 1) * 4;
-          data[i] = src[from];
-          data[i + 1] = Math.min(255, luma * 0.85 + 30);
-          data[i + 2] = src[blue + 2];
-        }
-      }
-    }
-  }
-
-  // Narrow vertical strips, like broken column timing.
-  const strips = 1 + Math.round(intensity * 3);
-  for (let strip = 0; strip < strips; strip++) {
-    const stripWidth = 1 + Math.round(rng() * (2 + intensity * 6));
-    const left = Math.floor(rng() * width);
-    const right = Math.min(width, left + stripWidth);
-    const color = SIGNAL_COLORS[Math.floor(rng() * SIGNAL_COLORS.length)];
-
-    for (let y = 0; y < height; y++) {
-      if (rng() < 0.35) continue;
-      const row = y * width * 4;
-      for (let x = left; x < right; x++) {
-        const i = row + x * 4;
-        data[i] = color[0];
-        data[i + 1] = color[1];
-        data[i + 2] = color[2];
-      }
-    }
-  }
-}
-
-/**
  * Apply every enabled effect inside the given region only.
  * The rest of the canvas is left untouched.
  */
@@ -340,6 +231,7 @@ export function applyGlitch(
   region: Region,
   settings: GlitchSettings,
   timeMs: number,
+  mosh: { engine: Datamosh; x: number; y: number; width: number; height: number },
 ): void {
   const intensity = clamp(settings.intensity, 0, 100) / 100;
   if (intensity <= 0) return;
@@ -352,7 +244,7 @@ export function applyGlitch(
     settings.blocks ||
     settings.noise ||
     settings.staticNoise ||
-    settings.digital ||
+    settings.datamosh ||
     settings.pixelSort;
 
   if (needsPixels) {
@@ -365,6 +257,10 @@ export function applyGlitch(
     }
 
     const data = frame.data;
+    // Datamosh goes first, so later effects copy from it and never from the clean face.
+    if (settings.datamosh) {
+      mosh.engine.apply(data, width, height, mosh.x + x, mosh.y + y, mosh.width, mosh.height, intensity);
+    }
     const snapshot = new Uint8ClampedArray(data);
 
     if (settings.blocks) {
@@ -379,9 +275,6 @@ export function applyGlitch(
     }
     if (settings.staticNoise) {
       applyStaticNoise(data, width, height, intensity, timeMs);
-    }
-    if (settings.digital) {
-      applyDigitalGlitch(snapshot, data, width, height, intensity, timeMs);
     }
     if (settings.noise) {
       applyNoise(data, width, height, intensity);

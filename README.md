@@ -22,7 +22,7 @@ Real-time glitch effects that lock onto your face. Face tracking and rendering r
 - **Face-locked effects** for up to 4 faces at once, with smoothed tracking and soft mask edges
 - **7 effects:** RGB Shift, Scanlines, Blocks, Noise, Static, Datamosh and Pixel Sort
 - **Intensity slider** and mirror (selfie) view
-- **PNG snapshots** and **video recording** (WebM, or MP4 where WebM is unsupported) with optional microphone audio
+- **PNG snapshots** and **video recording** in MP4 (H.264), or WebM where the browser cannot encode MP4, with optional microphone audio
 - **Live telemetry:** FPS, resolution and detection status
 - **Private by design:** camera frames are processed on your device
 
@@ -57,7 +57,7 @@ Open <http://127.0.0.1:5173>, click **Start camera** and allow access.
 1. `useWebcam` opens the camera stream.
 2. `useFaceDetection` runs MediaPipe Face Landmarker (GPU, with CPU fallback) and extracts each face outline. Detection is throttled according to the frame rate.
 3. `GlitchCanvas` draws the frame on a 2D canvas, applies the effects to the face region and blends it through a feathered mask.
-4. `useRecording` captures the canvas with `MediaRecorder` and adds the missing WebM duration so the video is seekable.
+4. `useRecording` captures the canvas with `MediaRecorder` and saves MP4, or WebM with its missing duration added so it is seekable.
 
 ```
 src/

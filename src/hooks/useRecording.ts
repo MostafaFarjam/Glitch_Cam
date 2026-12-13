@@ -2,7 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { withWebmDuration } from "../lib/webmDuration";
 
-const MIME_CANDIDATES = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+// MP4 (H.264 + AAC) first, because it plays everywhere. WebM is the fallback.
+const MIME_CANDIDATES = [
+  "video/mp4;codecs=avc1.640034,mp4a.40.2",
+  "video/mp4;codecs=avc1.42E034,mp4a.40.2",
+  "video/mp4;codecs=avc1,mp4a.40.2",
+  "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
 
 const CAN_RECORD =
   typeof window !== "undefined" &&

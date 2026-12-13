@@ -12,6 +12,7 @@ export default function App() {
   const webcam = useWebcam();
   const running = webcam.status === "ready";
   const [single, setSingle] = useState(false);
+  const [motionMode, setMotionMode] = useState(false);
   const detection = useFaceDetection({ enabled: running, single });
 
   const [settings, setSettings] = useState<GlitchSettings>(DEFAULT_SETTINGS);
@@ -71,7 +72,7 @@ export default function App() {
   }, []);
 
   const aiReady = detection.status === "ready";
-  const showNoFace = running && aiReady && !detection.facePresent;
+  const showNoFace = !motionMode && running && aiReady && !detection.facePresent;
 
   return (
     <div className="relative min-h-dvh overflow-x-hidden bg-void text-slate-300">
@@ -118,6 +119,7 @@ export default function App() {
                 detect={detection.detect}
                 getContours={detection.getContours}
                 onPick={detection.selectAt}
+                motionMode={motionMode}
                 onFpsChange={setFps}
                 onResolutionChange={handleResolution}
                 className={`h-full w-full object-contain transition-opacity duration-300 ${running ? "opacity-100" : "opacity-0"}`}
@@ -155,7 +157,7 @@ export default function App() {
                 </div>
               )}
 
-              {running && detection.facePresent && (
+              {!motionMode && running && detection.facePresent && (
                 <div className="pointer-events-none absolute bottom-5 left-5 z-20 hidden items-center gap-2 rounded-md border border-neon-cyan/25 bg-black/50 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-neon-cyan/80 sm:flex">
                   <span className="h-1.5 w-1.5 rounded-full bg-neon-cyan" />
                   face locked
@@ -236,6 +238,8 @@ export default function App() {
             settings={settings}
             onIntensityChange={handleIntensityChange}
             onEffectToggle={handleEffectToggle}
+            motionMode={motionMode}
+            onMotionToggle={() => setMotionMode((value) => !value)}
             single={single}
             onSingleToggle={() => setSingle((value) => !value)}
             selected={detection.selected}

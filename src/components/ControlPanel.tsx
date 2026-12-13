@@ -5,6 +5,8 @@ interface ControlPanelProps {
   settings: GlitchSettings;
   onIntensityChange: (value: number) => void;
   onEffectToggle: (key: EffectKey) => void;
+  motionMode: boolean;
+  onMotionToggle: () => void;
   single: boolean;
   onSingleToggle: () => void;
   selected: boolean;
@@ -89,6 +91,8 @@ export default function ControlPanel({
   settings,
   onIntensityChange,
   onEffectToggle,
+  motionMode,
+  onMotionToggle,
   single,
   onSingleToggle,
   selected,
@@ -243,7 +247,12 @@ export default function ControlPanel({
       </section>
 
       <section className={`${PANEL} p-4 sm:p-5`}>
-        <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">Faces</h2>
+        <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">Target</h2>
+        <button type="button" role="switch" aria-checked={motionMode} onClick={onMotionToggle}
+          className={`mb-2 w-full rounded-lg border px-3 py-2.5 text-left font-mono text-[11px] uppercase ${motionMode ? "border-ink bg-white/10" : "border-line text-slate-500"}`}>
+          All moving things: {motionMode ? "on" : "off"}
+        </button>
+        {motionMode && <p className="mb-2 text-xs text-slate-500">Glitching motion, not faces. A face that stays still is left visible.</p>}
         <button type="button" role="switch" aria-checked={single} onClick={onSingleToggle}
           className={`w-full rounded-lg border px-3 py-2.5 text-left font-mono text-[11px] uppercase ${single ? "border-ink bg-white/10" : "border-line text-slate-500"}`}>
           One face only: {single ? "on" : "off"}

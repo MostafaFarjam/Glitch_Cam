@@ -48,8 +48,6 @@ npm install
 npm run dev
 ```
 
-Open <http://127.0.0.1:5173>, click **Start camera** and allow access.
-
 `npm install` copies the MediaPipe WASM runtime into `public/` and downloads the face landmark model (about 3.6 MB). If that step fails, for example when offline, run `npm run setup:assets` later. After setup the app loads these files from its own server.
 
 ## Scripts

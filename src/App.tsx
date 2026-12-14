@@ -300,6 +300,7 @@ export default function App() {
             settings={settings}
             onIntensityChange={handleIntensityChange}
             onEffectToggle={handleEffectToggle}
+            onMoshStrengthChange={(value) => setSettings((current) => ({ ...current, moshStrength: value }))}
             motionMode={motionMode}
             onMotionToggle={() => setMotionMode((value) => !value)}
             single={single}

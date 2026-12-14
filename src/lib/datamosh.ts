@@ -5,7 +5,6 @@
  */
 const BLOCK = 16;
 const RANGE = 12;
-const KEYFRAME_EVERY = 90;
 
 export class Datamosh {
   private width = 0;
@@ -15,7 +14,10 @@ export class Datamosh {
   private seen = new Map<number, { frame: number; born: number; dx: number; dy: number }>();
 
   /** `data` holds the clean pixels of the region at (ox, oy) and is overwritten in place. */
-  apply(data: Uint8ClampedArray, w: number, h: number, ox: number, oy: number, fw: number, fh: number, intensity: number): void {
+  apply(data: Uint8ClampedArray, w: number, h: number, ox: number, oy: number, fw: number, fh: number, strength: number): void {
+    // strength 0 – 1: drag length, how long it lingers, and the size of the mosaic cells.
+    const keyframeEvery = Math.round(30 + 120 * strength);
+    const cellMask = strength > 0.75 ? ~15 : ~7; // never finer than 8px, to keep faces unreadable
     if (this.width !== fw || this.luma.length !== fw * fh) {
       this.width = fw;
       this.ref = new Uint8ClampedArray(fw * fh * 4);
@@ -26,7 +28,8 @@ export class Datamosh {
     const now = new Uint8Array(w * h);
     for (let i = 0; i < now.length; i++) now[i] = (data[i * 4] * 3 + data[i * 4 + 1] * 6 + data[i * 4 + 2]) / 10;
     const out = new Uint8ClampedArray(data);
-    const gain = 1 + intensity * 1.5;
+    const gain = 0.2 + strength * 3.5;
+    const linger = 0.8 + strength * 0.19;
 
     for (let by = Math.floor(oy / BLOCK) * BLOCK; by < oy + h; by += BLOCK) {
       for (let bx = Math.floor(ox / BLOCK) * BLOCK; bx < ox + w; bx += BLOCK) {
@@ -34,8 +37,8 @@ export class Datamosh {
         const y0 = Math.max(by, oy), y1 = Math.min(by + BLOCK, oy + h);
         const key = by * fw + bx;
         let state = this.seen.get(key);
-        const fresh = !state || state.frame !== frame - 1 || frame - state.born > KEYFRAME_EVERY;
-        if (fresh) state = { frame, born: frame - ((bx * 7 + by * 13) % 45), dx: 0, dy: 0 };
+        const fresh = !state || state.frame !== frame - 1 || frame - state.born > keyframeEvery;
+        if (fresh) state = { frame, born: frame - ((bx * 7 + by * 13) % Math.floor(keyframeEvery / 2)), dx: 0, dy: 0 };
         const s = state!;
 
         if (!fresh) {
@@ -60,8 +63,8 @@ export class Datamosh {
             }
           }
           // Keep smearing for a while after movement stops ("bloom").
-          s.dx = mx || my ? mx : s.dx * 0.9;
-          s.dy = mx || my ? my : s.dy * 0.9;
+          s.dx = mx || my ? mx : s.dx * linger;
+          s.dy = mx || my ? my : s.dy * linger;
         }
         s.frame = frame;
         this.seen.set(key, s);
@@ -72,9 +75,9 @@ export class Datamosh {
         for (let y = y0; y < y1; y++) {
           for (let x = x0; x < x1; x++) {
             const to = ((y - oy) * w + (x - ox)) * 4;
-            // New blocks: coarse 8px cells taken from elsewhere. Old blocks: dragged stale pixels.
-            const sx = Math.min(ox + w - 1, Math.max(ox, fresh ? (x & ~7) + jumpX : x + vx));
-            const sy = Math.min(oy + h - 1, Math.max(oy, fresh ? (y & ~7) + jumpY : y + vy));
+            // New blocks: coarse cells taken from elsewhere. Old blocks: dragged stale pixels.
+            const sx = Math.min(ox + w - 1, Math.max(ox, fresh ? (x & cellMask) + jumpX : x + vx));
+            const sy = Math.min(oy + h - 1, Math.max(oy, fresh ? (y & cellMask) + jumpY : y + vy));
             const from = ((sy - oy) * w + (sx - ox)) * 4;
             const stale = !fresh && this.ref[(sy * fw + sx) * 4 + 3] === 255;
             const source = stale ? this.ref : data;

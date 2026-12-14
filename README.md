@@ -21,7 +21,7 @@ Real-time glitch effects that lock onto your face. Face tracking and rendering r
 
 **Effects**
 - RGB Shift, Scanlines, Blocks, Noise, Static, **Datamosh** (stale pixels melt and drag with motion) and Pixel Sort
-- Intensity slider and mirror view
+- Intensity slider, a separate **Datamosh strength** slider with a number box, and mirror view
 
 **Output**
 - PNG snapshots

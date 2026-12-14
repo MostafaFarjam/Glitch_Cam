@@ -259,7 +259,7 @@ export function applyGlitch(
     const data = frame.data;
     // Datamosh goes first, so later effects copy from it and never from the clean face.
     if (settings.datamosh) {
-      mosh.engine.apply(data, width, height, mosh.x + x, mosh.y + y, mosh.width, mosh.height, intensity);
+      mosh.engine.apply(data, width, height, mosh.x + x, mosh.y + y, mosh.width, mosh.height, clamp(settings.moshStrength, 0, 100) / 100);
     }
     const snapshot = new Uint8ClampedArray(data);
 

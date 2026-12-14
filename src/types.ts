@@ -5,7 +5,7 @@ export type EffectKey =
   | "scanlines"
   | "blocks"
   | "noise"
-  | "staticNoise"
+  | "blackHole"
   | "datamosh"
   | "pixelSort";
 
@@ -16,8 +16,8 @@ export interface GlitchSettings {
   scanlines: boolean;
   blocks: boolean;
   noise: boolean;
-  /** Analogue TV snow: bright monochrome grain. */
-  staticNoise: boolean;
+  /** Black core that sucks in light. */
+  blackHole: boolean;
   /** Stale face pixels dragged by motion. */
   datamosh: boolean;
   /** 0 – 100, strength of the datamosh alone. */
@@ -32,7 +32,7 @@ export const DEFAULT_SETTINGS: GlitchSettings = {
   scanlines: true,
   blocks: true,
   noise: true,
-  staticNoise: false,
+  blackHole: false,
   datamosh: true,
   moshStrength: 50,
   pixelSort: false,

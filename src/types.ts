@@ -16,7 +16,7 @@ export interface GlitchSettings {
   scanlines: boolean;
   blocks: boolean;
   noise: boolean;
-  /** Black core that sucks in light. */
+  /** Solid black; overrides the other effects. */
   blackHole: boolean;
   /** Stale face pixels dragged by motion. */
   datamosh: boolean;

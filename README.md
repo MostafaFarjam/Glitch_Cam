@@ -20,7 +20,7 @@ Real-time glitch effects that lock onto your face. Face tracking and rendering r
 - **All moving things:** whatever moves instead of faces. Keep the camera still; anything motionless stays visible
 
 **Effects**
-- RGB Shift, Scanlines, Blocks, Noise, **Black Hole** (a black core that sucks in light), **Datamosh** (stale pixels melt and drag with motion) and Pixel Sort
+- RGB Shift, Scanlines, Blocks, Noise, **Black Hole** (solid black that overrides the other effects), **Datamosh** (stale pixels melt and drag with motion) and Pixel Sort
 - Intensity slider, a separate **Datamosh strength** slider with a number box, and mirror view
 
 **Output**

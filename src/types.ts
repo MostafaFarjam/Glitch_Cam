@@ -20,6 +20,8 @@ export interface GlitchSettings {
   staticNoise: boolean;
   /** Stale face pixels dragged by motion. */
   datamosh: boolean;
+  /** 0 – 100, strength of the datamosh alone. */
+  moshStrength: number;
   /** Optional datamosh-style pixel sorting. */
   pixelSort: boolean;
 }
@@ -32,6 +34,7 @@ export const DEFAULT_SETTINGS: GlitchSettings = {
   noise: true,
   staticNoise: false,
   datamosh: true,
+  moshStrength: 50,
   pixelSort: false,
 };
 

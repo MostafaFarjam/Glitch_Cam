@@ -5,6 +5,7 @@ interface ControlPanelProps {
   settings: GlitchSettings;
   onIntensityChange: (value: number) => void;
   onEffectToggle: (key: EffectKey) => void;
+  onMoshStrengthChange: (value: number) => void;
   motionMode: boolean;
   onMotionToggle: () => void;
   single: boolean;
@@ -91,6 +92,7 @@ export default function ControlPanel({
   settings,
   onIntensityChange,
   onEffectToggle,
+  onMoshStrengthChange,
   motionMode,
   onMotionToggle,
   single,
@@ -360,6 +362,18 @@ export default function ControlPanel({
             />
           </button>
         </div>
+        {settings.datamosh && (
+          <div className="mt-4">
+            <div className="mb-1 flex items-center justify-between font-mono text-[11px] uppercase">
+              <label htmlFor="mosh-strength">Datamosh strength</label>
+              <input type="number" min={0} max={100} value={settings.moshStrength} aria-label="Datamosh strength value"
+                onChange={(event) => onMoshStrengthChange(Math.min(100, Math.max(0, Math.round(Number(event.target.value)))))}
+                className="w-16 rounded border border-line bg-void px-2 py-1 text-right" />
+            </div>
+            <input id="mosh-strength" type="range" min={0} max={100} value={settings.moshStrength}
+              onChange={(event) => onMoshStrengthChange(Number(event.target.value))} className="range-neon w-full" />
+          </div>
+        )}
       </section>
 
       <section className={`${PANEL} p-4 sm:p-5`}>

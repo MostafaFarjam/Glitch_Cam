@@ -199,47 +199,6 @@ export function drawScanlines(
   ctx.restore();
 }
 
-/** A black core that drags the surrounding light inward along a spiral. */
-export function applyBlackHole(
-  source: Uint8ClampedArray,
-  out: Uint8ClampedArray,
-  width: number,
-  height: number,
-  intensity: number,
-  timeMs: number,
-): void {
-  const cx = width / 2, cy = height / 2;
-  const horizon = 0.3 + 0.35 * intensity;
-  const t = timeMs / 1000;
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const dx = (x - cx) / cx, dy = (y - cy) / cy;
-      const r = Math.hypot(dx, dy);
-      const i = (y * width + x) * 4;
-      if (r <= horizon) {
-        out[i] = out[i + 1] = out[i + 2] = 0;
-        continue;
-      }
-      // 1 at the horizon, 0 at the edge of the region.
-      const near = Math.max(0, 1 - (r - horizon) / Math.max(1 - horizon, 0.01));
-      const angle = Math.atan2(dy, dx);
-      const swirl = angle + near * near * (2.5 + 2 * intensity);
-      // Sample from farther out, repeatedly, so the picture streams into the hole.
-      const flow = (t * 0.9) % 1;
-      const reach = r + near * (0.15 + 0.35 * flow);
-      const sx = Math.min(width - 1, Math.max(0, Math.round(cx + Math.cos(swirl) * reach * cx)));
-      const sy = Math.min(height - 1, Math.max(0, Math.round(cy + Math.sin(swirl) * reach * cy)));
-      const from = (sy * width + sx) * 4;
-      const light = 1 - near * near; // swallowed light
-      const rays = Math.max(0, Math.sin(swirl * 11 + r * 18 + t * 9)) ** 6 * near * light * 420;
-      const ring = Math.max(0, 1 - Math.abs(r - horizon - 0.05) / 0.035) * 230;
-      out[i] = source[from] * light + rays + ring;
-      out[i + 1] = source[from + 1] * light + rays * 0.75 + ring * 0.65;
-      out[i + 2] = source[from + 2] * light + rays * 0.5 + ring * 0.3;
-    }
-  }
-}
-
 /**
  * Apply every enabled effect inside the given region only.
  * The rest of the canvas is left untouched.
@@ -251,6 +210,13 @@ export function applyGlitch(
   timeMs: number,
   mosh: { engine: Datamosh; x: number; y: number; width: number; height: number },
 ): void {
+  // Black Hole swallows everything: solid black, with no other effect on top.
+  if (settings.blackHole) {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(region.x, region.y, region.width, region.height);
+    return;
+  }
+
   const intensity = clamp(settings.intensity, 0, 100) / 100;
   if (intensity <= 0) return;
 
@@ -261,7 +227,7 @@ export function applyGlitch(
     settings.rgbShift ||
     settings.blocks ||
     settings.noise ||
-    settings.blackHole ||
+    
     settings.datamosh ||
     settings.pixelSort;
 
@@ -295,10 +261,6 @@ export function applyGlitch(
       applyNoise(data, width, height, intensity);
     }
 
-    // Last, so nothing is drawn over the core.
-    if (settings.blackHole) {
-      applyBlackHole(new Uint8ClampedArray(data), data, width, height, intensity, timeMs);
-    }
     ctx.putImageData(frame, x, y);
   }
 

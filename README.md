@@ -91,7 +91,7 @@ Every push to `main` is deployed to GitHub Pages by `.github/workflows/deploy.ym
 
 ## Built with
 
-React 19, TypeScript, Vite, Tailwind CSS 4 and [MediaPipe Tasks Vision](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker).
+React 19, TypeScript, Vite, Tailwind CSS 4, [MediaPipe Tasks Vision](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker), and [MiDaS](https://github.com/isl-org/MiDaS) small (MIT) with [ONNX Runtime Web](https://onnxruntime.ai/) for depth.
 
 ## License
 

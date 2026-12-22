@@ -19,8 +19,11 @@ Real-time glitch effects that lock onto your face. Face tracking and rendering r
 - **Tap to choose:** only the person you tap. A returning face is recognised by its colours, which can fail with similar clothing or changed lighting
 - **All moving things:** whatever moves instead of faces. Keep the camera still; anything motionless stays visible
 
-**Effects**
-- RGB Shift, Scanlines, Blocks, Noise, **Black Hole** (solid black that overrides the other effects), **Depth Map** (faces shown as a grey 3D depth map, not in motion mode), **Datamosh** (stale pixels melt and drag with motion) and Pixel Sort
+**Whole-image effect**
+- **Depth map:** an AI depth estimate of the entire picture, grey or colour (near is bright or warm). The model (67 MB) downloads the first time you switch it on and then runs on your device, on WebGPU where available. It updates a few times a second, so fast motion lags a little
+
+**Glitch effects** (on faces, or on motion)
+- RGB Shift, Scanlines, Blocks, Noise, **Black Hole** (solid black that overrides the other effects), **Face Depth** (faces shown as a grey 3D depth map, not in motion mode), **Datamosh** (stale pixels melt and drag with motion) and Pixel Sort
 - Intensity slider, a separate **Datamosh strength** slider with a number box, and mirror view
 
 **Output**
@@ -48,7 +51,7 @@ npm install
 npm run dev
 ```
 
-`npm install` copies the MediaPipe WASM runtime into `public/` and downloads the face landmark model (about 3.6 MB). If that step fails, for example when offline, run `npm run setup:assets` later. After setup the app loads these files from its own server.
+`npm install` copies the MediaPipe and ONNX Runtime WASM files into `public/` and downloads the face landmark model (3.6 MB) and the depth model (67 MB). If that step fails, for example when offline, run `npm run setup:assets` later. After setup the app loads these files from its own server.
 
 ## Scripts
 
@@ -88,7 +91,7 @@ Every push to `main` is deployed to GitHub Pages by `.github/workflows/deploy.ym
 
 ## Built with
 
-React 19, TypeScript, Vite, Tailwind CSS 4 and [MediaPipe Tasks Vision](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker).
+React 19, TypeScript, Vite, Tailwind CSS 4, [MediaPipe Tasks Vision](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker), and [MiDaS](https://github.com/isl-org/MiDaS) small (MIT) with [ONNX Runtime Web](https://onnxruntime.ai/) for depth.
 
 ## License
 

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { PointerEvent, RefObject } from "react";
 import { matchContours } from "../lib/contours";
 import { drawDepthMesh, type DepthMesh } from "../lib/depthMesh";
+import { DepthEstimator } from "../lib/depthEstimator";
 import { Datamosh } from "../lib/datamosh";
 import { MotionMask } from "../lib/motion";
 import { applyGlitch } from "../lib/glitchEffects";
@@ -18,6 +19,7 @@ interface GlitchCanvasProps {
   detect: (video: HTMLVideoElement, timestampMs: number) => void;
   getContours: () => FaceContour[];
   getMeshes: () => DepthMesh[];
+  onDepthStatus: (status: "idle" | "loading" | "ready" | "error") => void;
   onPick: (x: number, y: number) => void;
   onFpsChange: (fps: number) => void;
   onResolutionChange: (width: number, height: number) => void;
@@ -207,6 +209,7 @@ export default function GlitchCanvas({
   detect,
   getContours,
   getMeshes,
+  onDepthStatus,
   onPick,
   onFpsChange,
   onResolutionChange,
@@ -243,6 +246,8 @@ export default function GlitchCanvas({
 
     const engine = new Datamosh();
     const motion = new MotionMask();
+    let depth: DepthEstimator | null = null;
+    let depthLoading = false;
     const small = document.createElement("canvas");
     const smallCtx = small.getContext("2d", { willReadFrequently: true });
     let frameId = 0;
@@ -318,6 +323,26 @@ export default function GlitchCanvas({
       }
       ctx.drawImage(video, 0, 0, width, height);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+      // Whole-image depth map: the face glitches below then work on the depth picture.
+      if (settingsRef.current.depthFull) {
+        if (!depth && !depthLoading) {
+          depthLoading = true;
+          onDepthStatus("loading");
+          DepthEstimator.create().then(
+            (created) => { depth = created; onDepthStatus("ready"); },
+            () => { onDepthStatus("error"); },
+          );
+        }
+        if (depth) {
+          depth.colour = settingsRef.current.depthColour;
+          void depth.run(canvas).catch(() => { depth = null; onDepthStatus("error"); });
+          if (depth?.ready) {
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(depth.canvas, 0, 0, width, height);
+          }
+        }
+      }
 
       if (moving) {
         if (!smallCtx) return;
@@ -405,7 +430,7 @@ export default function GlitchCanvas({
       cancelAnimationFrame(frameId);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     };
-  }, [active, canvasRef, videoRef, detect, getContours, getMeshes, onFpsChange, onResolutionChange]);
+  }, [active, canvasRef, videoRef, detect, getContours, getMeshes, onDepthStatus, onFpsChange, onResolutionChange]);
 
   /** Turn a tap on the letterboxed, maybe mirrored preview into video coordinates. */
   const handlePointer = (event: PointerEvent<HTMLCanvasElement>) => {

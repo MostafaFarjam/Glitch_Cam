@@ -16,6 +16,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/source-sans-3": "^5.3.2",
     "@mediapipe/tasks-vision": "^0.10.22",
+    "onnxruntime-web": "^1.31.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },

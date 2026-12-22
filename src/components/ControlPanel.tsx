@@ -5,6 +5,7 @@ interface ControlPanelProps {
   settings: GlitchSettings;
   onIntensityChange: (value: number) => void;
   onEffectToggle: (key: EffectKey) => void;
+  depthStatus: "idle" | "loading" | "ready" | "error";
   onMoshStrengthChange: (value: number) => void;
   motionMode: boolean;
   onMotionToggle: () => void;
@@ -38,7 +39,7 @@ const EFFECTS: ReadonlyArray<{ key: EffectKey; label: string; hint: string }> = 
   { key: "blocks", label: "Blocks", hint: "Displaced slices" },
   { key: "noise", label: "Noise", hint: "Signal grain" },
   { key: "blackHole", label: "Black Hole", hint: "Solid black" },
-  { key: "depthMap", label: "Depth Map", hint: "Faces only" },
+  { key: "depthMap", label: "Face Depth", hint: "Faces only" },
   { key: "datamosh", label: "Datamosh", hint: "Melting motion" },
   { key: "pixelSort", label: "Pixel Sort", hint: "Datamosh runs" },
 ];
@@ -93,6 +94,7 @@ export default function ControlPanel({
   settings,
   onIntensityChange,
   onEffectToggle,
+  depthStatus,
   onMoshStrengthChange,
   motionMode,
   onMotionToggle,
@@ -134,6 +136,28 @@ export default function ControlPanel({
 
   return (
     <aside className="flex flex-col border-line bg-void lg:fixed lg:inset-y-0 lg:left-0 lg:w-[290px] lg:overflow-y-auto lg:border-r" aria-label="Glitch controls">
+      <section className={`${PANEL} p-4 sm:p-5`}>
+        <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">Effects</h2>
+        <p className="mb-2 text-xs text-slate-500">Applied to the whole picture.</p>
+        <button type="button" role="switch" aria-checked={settings.depthFull} onClick={() => onEffectToggle("depthFull")}
+          className={`w-full rounded-lg border px-3 py-2.5 text-left font-mono text-[11px] uppercase ${settings.depthFull ? "border-ink bg-white/10" : "border-line text-slate-500"}`}>
+          Depth map: {settings.depthFull ? "on" : "off"}
+        </button>
+        {settings.depthFull && (
+          <>
+            <button type="button" role="switch" aria-checked={settings.depthColour} onClick={() => onEffectToggle("depthColour")}
+              className={`mt-2 w-full rounded-lg border px-3 py-2.5 text-left font-mono text-[11px] uppercase ${settings.depthColour ? "border-ink bg-white/10" : "border-line text-slate-500"}`}>
+              Colour: {settings.depthColour ? "on" : "off"}
+            </button>
+            <p className="mt-2 text-xs text-slate-500">
+              {depthStatus === "loading" && "Loading the depth model (67 MB, once)…"}
+              {depthStatus === "ready" && "Near is bright, far is dark. Updates a few times a second."}
+              {depthStatus === "error" && "The depth model could not run on this device."}
+            </p>
+          </>
+        )}
+      </section>
+
       <section className={`${PANEL} p-4 sm:p-5`}>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">Signal</h2>
@@ -299,7 +323,7 @@ export default function ControlPanel({
 
       <section className={`${PANEL} p-4 sm:p-5`}>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">Effects</h2>
+          <h2 className="text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-400">Glitch</h2>
           <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-slate-600">
             {EFFECTS.filter((effect) => settings[effect.key]).length}/{EFFECTS.length} on
           </span>

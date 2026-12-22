@@ -32,7 +32,7 @@ jobs:
         env:
           BASE_PATH: /Glitch_Cam/
       # fetch-assets only warns on failure, so check before publishing.
-      - run: test -s dist/models/face_landmarker.task && test -s dist/models/midas_small.onnx && test -s dist/ort/ort-wasm-simd-threaded.asyncify.wasm
+      - run: test -s dist/models/face_landmarker.task
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

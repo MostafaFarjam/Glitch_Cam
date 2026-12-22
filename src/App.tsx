@@ -12,7 +12,6 @@ export default function App() {
   const webcam = useWebcam();
   const running = webcam.status === "ready";
   const [single, setSingle] = useState(false);
-  const [depthStatus, setDepthStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   const [motionMode, setMotionMode] = useState(false);
   const detection = useFaceDetection({ enabled: running, single });
 
@@ -157,7 +156,6 @@ export default function App() {
                 detect={detection.detect}
                 getContours={detection.getContours}
                 getMeshes={detection.getMeshes}
-                onDepthStatus={setDepthStatus}
                 onPick={detection.selectAt}
                 motionMode={motionMode}
                 onFpsChange={setFps}
@@ -303,7 +301,6 @@ export default function App() {
             settings={settings}
             onIntensityChange={handleIntensityChange}
             onEffectToggle={handleEffectToggle}
-            depthStatus={depthStatus}
             onMoshStrengthChange={(value) => setSettings((current) => ({ ...current, moshStrength: value }))}
             motionMode={motionMode}
             onMotionToggle={() => setMotionMode((value) => !value)}

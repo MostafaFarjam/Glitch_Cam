@@ -8,8 +8,6 @@ export type EffectKey =
   | "blackHole"
   | "datamosh"
   | "depthMap"
-  | "depthFull"
-  | "depthColour"
   | "pixelSort";
 
 export interface GlitchSettings {
@@ -25,10 +23,6 @@ export interface GlitchSettings {
   /** Replace faces with a grey depth map. Faces only. */
   depthMap: boolean;
   datamosh: boolean;
-  /** Show the whole picture as an AI depth map. */
-  depthFull: boolean;
-  /** Colour the depth map instead of grey. */
-  depthColour: boolean;
   /** 0 – 100, strength of the datamosh alone. */
   moshStrength: number;
   /** Optional datamosh-style pixel sorting. */
@@ -44,8 +38,6 @@ export const DEFAULT_SETTINGS: GlitchSettings = {
   blackHole: false,
   depthMap: false,
   datamosh: true,
-  depthFull: false,
-  depthColour: false,
   moshStrength: 50,
   pixelSort: false,
 };

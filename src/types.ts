@@ -7,6 +7,7 @@ export type EffectKey =
   | "noise"
   | "blackHole"
   | "datamosh"
+  | "depthMap"
   | "pixelSort";
 
 export interface GlitchSettings {
@@ -19,6 +20,8 @@ export interface GlitchSettings {
   /** Solid black; overrides the other effects. */
   blackHole: boolean;
   /** Stale face pixels dragged by motion. */
+  /** Replace faces with a grey depth map. Faces only. */
+  depthMap: boolean;
   datamosh: boolean;
   /** 0 – 100, strength of the datamosh alone. */
   moshStrength: number;
@@ -33,6 +36,7 @@ export const DEFAULT_SETTINGS: GlitchSettings = {
   blocks: true,
   noise: true,
   blackHole: false,
+  depthMap: false,
   datamosh: true,
   moshStrength: 50,
   pixelSort: false,

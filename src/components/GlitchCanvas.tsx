@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { PointerEvent, RefObject } from "react";
 import { matchContours } from "../lib/contours";
+import { drawDepthMesh, type DepthMesh } from "../lib/depthMesh";
 import { Datamosh } from "../lib/datamosh";
 import { MotionMask } from "../lib/motion";
 import { applyGlitch } from "../lib/glitchEffects";
@@ -16,6 +17,7 @@ interface GlitchCanvasProps {
   motionMode: boolean;
   detect: (video: HTMLVideoElement, timestampMs: number) => void;
   getContours: () => FaceContour[];
+  getMeshes: () => DepthMesh[];
   onPick: (x: number, y: number) => void;
   onFpsChange: (fps: number) => void;
   onResolutionChange: (width: number, height: number) => void;
@@ -204,6 +206,7 @@ export default function GlitchCanvas({
   motionMode,
   detect,
   getContours,
+  getMeshes,
   onPick,
   onFpsChange,
   onResolutionChange,
@@ -372,6 +375,13 @@ export default function GlitchCanvas({
         region.height,
       );
 
+      if (settingsRef.current.depthMap) {
+        // Replace the face with its depth map; the other effects then glitch the depth map.
+        layerCtx.fillStyle = "rgb(12,12,12)";
+        layerCtx.fillRect(0, 0, region.width, region.height);
+        for (const mesh of getMeshes()) drawDepthMesh(layerCtx, mesh, region.x, region.y, width, height, isMirrored);
+      }
+
       applyGlitch(
         layerCtx,
         { x: 0, y: 0, width: region.width, height: region.height },
@@ -395,7 +405,7 @@ export default function GlitchCanvas({
       cancelAnimationFrame(frameId);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
     };
-  }, [active, canvasRef, videoRef, detect, getContours, onFpsChange, onResolutionChange]);
+  }, [active, canvasRef, videoRef, detect, getContours, getMeshes, onFpsChange, onResolutionChange]);
 
   /** Turn a tap on the letterboxed, maybe mirrored preview into video coordinates. */
   const handlePointer = (event: PointerEvent<HTMLCanvasElement>) => {

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FaceLandmarker, FilesetResolver } from "@mediapipe/tasks-vision";
+import type { DepthMesh } from "../lib/depthMesh";
 import { FaceTracker, type Detection } from "../lib/tracker";
 import type { DetectionStatus, FaceContour, FacePoint } from "../types";
 
@@ -29,6 +30,7 @@ export interface FaceDetectionApi {
   facePresent: boolean;
   detect: (video: HTMLVideoElement, timestampMs: number) => void;
   getContours: () => FaceContour[];
+  getMeshes: () => DepthMesh[];
   selected: boolean;
   selectAt: (x: number, y: number) => void;
   clearSelection: () => void;
@@ -177,7 +179,10 @@ export function useFaceDetection({ enabled, single }: UseFaceDetectionOptions): 
       const found: Detection[] = [];
       for (const landmarks of result.faceLandmarks ?? []) {
         const contour = landmarksToContour(landmarks);
-        if (contour) found.push({ contour, signature: signatureOf(video, contour) });
+        if (!contour) continue;
+        const mesh = new Float32Array(landmarks.length * 3);
+        landmarks.forEach((l, k) => mesh.set([l.x, l.y, l.z], k * 3));
+        found.push({ contour, signature: signatureOf(video, contour), mesh });
       }
       trackerRef.current.update(found, now);
 
@@ -192,6 +197,8 @@ export function useFaceDetection({ enabled, single }: UseFaceDetectionOptions): 
 
   const getContours = useCallback(() => trackerRef.current.visible(singleRef.current, performance.now()), []);
 
+  const getMeshes = useCallback(() => trackerRef.current.meshes(singleRef.current, performance.now()), []);
+
   const selectAt = useCallback((x: number, y: number) => {
     setSelected(trackerRef.current.selectAt(x, y, performance.now()) !== null);
   }, []);
@@ -203,5 +210,5 @@ export function useFaceDetection({ enabled, single }: UseFaceDetectionOptions): 
     setSelected(false);
   }, []);
 
-  return { status, error, facePresent, detect, getContours, reset, selected, selectAt, clearSelection, rewind };
+  return { status, error, facePresent, detect, getContours, getMeshes, reset, selected, selectAt, clearSelection, rewind };
 }

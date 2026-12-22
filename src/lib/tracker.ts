@@ -1,8 +1,9 @@
 import type { FaceContour } from "../types";
+import type { DepthMesh } from "./depthMesh";
 
-export interface Detection { contour: FaceContour; signature: number[] }
+export interface Detection { contour: FaceContour; signature: number[]; mesh?: Float32Array }
 export interface Track extends Detection {
-  id: number; x: number; y: number; size: number; vx: number; vy: number; seenAt: number;
+  mesh?: Float32Array; id: number; x: number; y: number; size: number; vx: number; vy: number; seenAt: number;
 }
 
 const HOLD_MS = 500; // keep the glitch on a briefly lost face
@@ -56,6 +57,10 @@ export class FaceTracker {
         x: old[k].x + (p.x - old[k].x) * alpha,
         y: old[k].y + (p.y - old[k].y) * alpha,
       }));
+      if (found[i].mesh && t.mesh?.length === found[i].mesh!.length) {
+        const next = found[i].mesh!, mesh = t.mesh;
+        for (let k = 0; k < mesh.length; k++) mesh[k] += (next[k] - mesh[k]) * alpha;
+      } else t.mesh = found[i].mesh;
       t.vx = dt < HOLD_MS ? (m.x - t.x) / dt : 0;
       t.vy = dt < HOLD_MS ? (m.y - t.y) / dt : 0;
       // Adapt slowly to lighting changes.
@@ -84,8 +89,8 @@ export class FaceTracker {
     return this.selected;
   }
 
-  /** The outlines that should be glitched right now. */
-  visible(single: boolean, now: number): FaceContour[] {
+  /** The faces that should be glitched right now. */
+  private pick(single: boolean, now: number): Track[] {
     let live = this.tracks.filter((t) => now - t.seenAt < HOLD_MS);
     if (this.selected !== null) live = live.filter((t) => t.id === this.selected);
     else if (single && live.length > 0) {
@@ -93,9 +98,21 @@ export class FaceTracker {
       this.primary = current.id;
       live = [current];
     }
-    return live.map((t) => {
+    return live;
+  }
+
+  visible(single: boolean, now: number): FaceContour[] {
+    return this.pick(single, now).map((t) => {
       const ahead = Math.min(now - t.seenAt, 120);
       return t.contour.map((p) => ({ x: p.x + t.vx * ahead, y: p.y + t.vy * ahead }));
+    });
+  }
+
+  /** 3D landmarks of the same faces, moved like `visible` moves the outlines. */
+  meshes(single: boolean, now: number): DepthMesh[] {
+    return this.pick(single, now).flatMap((t) => {
+      const ahead = Math.min(now - t.seenAt, 120);
+      return t.mesh ? [{ points: t.mesh, dx: t.vx * ahead, dy: t.vy * ahead }] : [];
     });
   }
 }

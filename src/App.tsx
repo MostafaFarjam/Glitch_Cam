@@ -155,6 +155,7 @@ export default function App() {
                 mirrored={webcam.mirrored}
                 detect={detection.detect}
                 getContours={detection.getContours}
+                getMeshes={detection.getMeshes}
                 onPick={detection.selectAt}
                 motionMode={motionMode}
                 onFpsChange={setFps}
